@@ -42,10 +42,10 @@ jobs:
           - runner: windows-2025
             target: win-x64
             ext: exe
-          - runner: macos-15
+          - runner: macos-26
             target: mac-arm64
             ext: dmg
-          - runner: macos-15-intel
+          - runner: macos-26-intel
             target: mac-x64
             ext: dmg
     runs-on: ${{ matrix.runner }}
