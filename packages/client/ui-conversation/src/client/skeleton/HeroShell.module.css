@@ -1,0 +1,56 @@
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0 var(--dsh-composer-side-clearance) 16px;
+  container-type: inline-size;
+}
+
+.headline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 72%;
+  font: 550 clamp(32px, 8cqi, 58px)/1.08 var(--counter-font);
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+  color: var(--counter-foreground);
+}
+
+/* A static brand imprint. The ticks carry no progress value in a blank session. */
+.imprint {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(25cqi, 146px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 80% 50%, var(--counter-signal) 3.8%, transparent 4.3%);
+}
+
+.imprint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 120deg, currentColor 0 1deg, transparent 1.3deg 5deg);
+  mask: radial-gradient(circle closest-side, transparent 70%, black 71% 97%, transparent 98%),
+    conic-gradient(from 120deg, black 300deg, transparent 300deg);
+  mask-composite: intersect;
+}
+
+.workspace {
+  min-width: 0;
+  max-width: min(100%, 360px);
+  height: 28px;
+  padding: 0 6px;
+  gap: 6px;
+  color: var(--counter-muted-foreground);
+  font-size: 13px;
+}
+
+.workspace[aria-expanded='true'] { background: var(--counter-muted); }
+.workspaceLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder { flex: none; }
+.chevron { opacity: .7; }

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/counter-ui/README.md
+/:
+  en: 38be863cb085b09f
+  zh: 8582e472b5d53462
+/counter-ui:
+  en: 1e921a7e3ab145bc
+  zh: fbe98ff713c36177
+/counter-ui/summary:
+  en: a09aba3a0aed1c73
+  zh: 6e91f7f2f583b6f3
+/counter-ui/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/counter-ui/use-this-package:
+  en: ffdf7c5f382a5d7a
+  zh: d596e9c7ac9650a2
+/counter-ui/understand-the-implementation:
+  en: 6b6c4f9552e57d9b
+  zh: 4b9d2c14d8012da4
+/counter-ui/further-exploration:
+  en: aebf088acd096f85
+  zh: 1e9424b14ec3aa18
+/counter-ui/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/counter-ui/model-experience/client-components:
+  en: 2617bff7c0ea964e
+  zh: 1e1f528979c2ff27
+/counter-ui/model-experience/client-components/what-the-model-sees:
+  en: 38b1b8c2ca7e7c7f
+  zh: 7db8a9904f99d28f
+/counter-ui/model-experience/client-components/token-effect:
+  en: 578e4e9a93b278ac
+  zh: ee89050513b3206b
+/counter-ui/model-experience/client-components/kv-cache-effect:
+  en: 34ee43b790ab8d4b
+  zh: 5c3567d979de9086
+/counter-ui/known-limitations-and-deferred-work:
+  en: 950eddc448e18a19
+  zh: e13c03ed74445380
+/counter-ui/known-limitations-and-deferred-work/dev-note:
+  en: 561cf19e6fe99bf0
+  zh: e1c00dd7eef7d74b

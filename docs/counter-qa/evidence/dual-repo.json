@@ -1,0 +1,438 @@
+[
+  {
+    "label": "Recall1",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 47.4,
+    "turns": 1,
+    "toolEventsByCallId": 5,
+    "failedToolIds": 0,
+    "timelineReads": 4,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 1,
+    "usage": [
+      {
+        "inputTokens": 96319,
+        "outputTokens": 1008,
+        "cacheReadTokens": 74752,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "Recall2",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 13,
+    "turns": 1,
+    "toolEventsByCallId": 4,
+    "failedToolIds": 0,
+    "timelineReads": 3,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 1,
+    "usage": [
+      {
+        "inputTokens": 63957,
+        "outputTokens": 894,
+        "cacheReadTokens": 33280,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "Recall3-invalid-title-config",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 12.3,
+    "turns": 1,
+    "toolEventsByCallId": 3,
+    "failedToolIds": 0,
+    "timelineReads": 2,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 47197,
+        "outputTokens": 702,
+        "cacheReadTokens": 18176,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "Recall4",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 9.7,
+    "turns": 1,
+    "toolEventsByCallId": 3,
+    "failedToolIds": 0,
+    "timelineReads": 2,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 47252,
+        "outputTokens": 769,
+        "cacheReadTokens": 26112,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "Recall5",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 5,
+    "turns": 1,
+    "toolEventsByCallId": 0,
+    "failedToolIds": 0,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 15372,
+        "outputTokens": 531,
+        "cacheReadTokens": 768,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RO1",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 125.9,
+    "turns": 1,
+    "toolEventsByCallId": 20,
+    "failedToolIds": 7,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 1,
+    "usage": [
+      {
+        "inputTokens": 277431,
+        "outputTokens": 4990,
+        "cacheReadTokens": 250752,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RO2",
+    "provider": "cli:codex-cli",
+    "model": "gpt-6.2-sol",
+    "elapsedSeconds": 236,
+    "turns": 1,
+    "toolEventsByCallId": 10,
+    "failedToolIds": 1,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 10558,
+        "outputTokens": 1539,
+        "cacheReadTokens": 249610,
+        "reasoningTokens": 47,
+        "totalTokens": 261707
+      }
+    ]
+  },
+  {
+    "label": "RW1",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 180.9,
+    "turns": 1,
+    "toolEventsByCallId": 23,
+    "failedToolIds": 3,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 2,
+    "jobNotices": 0,
+    "autoTitleRequests": 1,
+    "usage": [
+      {
+        "inputTokens": 381203,
+        "outputTokens": 5199,
+        "cacheReadTokens": 319744,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW1-worker",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 104.4,
+    "turns": 1,
+    "toolEventsByCallId": 6,
+    "failedToolIds": 2,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 108424,
+        "outputTokens": 1643,
+        "cacheReadTokens": 77312,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW2",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 130.7,
+    "turns": 1,
+    "toolEventsByCallId": 23,
+    "failedToolIds": 4,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 2,
+    "jobNotices": 0,
+    "autoTitleRequests": 1,
+    "usage": [
+      {
+        "inputTokens": 340878,
+        "outputTokens": 5016,
+        "cacheReadTokens": 300288,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW2-worker",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 88,
+    "turns": 1,
+    "toolEventsByCallId": 11,
+    "failedToolIds": 3,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 157761,
+        "outputTokens": 1922,
+        "cacheReadTokens": 143104,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW3",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 146.7,
+    "turns": 2,
+    "toolEventsByCallId": 26,
+    "failedToolIds": 5,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 1,
+    "jobNotices": 1,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 312092,
+        "outputTokens": 5440,
+        "cacheReadTokens": 260352,
+        "cacheWriteTokens": 0
+      },
+      {
+        "inputTokens": 101026,
+        "outputTokens": 1458,
+        "cacheReadTokens": 98560,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW3-worker",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 80.1,
+    "turns": 1,
+    "toolEventsByCallId": 11,
+    "failedToolIds": 1,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 184185,
+        "outputTokens": 2429,
+        "cacheReadTokens": 144896,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW4",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 103.4,
+    "turns": 1,
+    "toolEventsByCallId": 23,
+    "failedToolIds": 3,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 1,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 314094,
+        "outputTokens": 6276,
+        "cacheReadTokens": 256768,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW4-worker",
+    "provider": "cli:claude-code",
+    "model": "deepseek-v4.1-flash-1214",
+    "elapsedSeconds": 68.1,
+    "turns": 1,
+    "toolEventsByCallId": 7,
+    "failedToolIds": 2,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 124676,
+        "outputTokens": 1454,
+        "cacheReadTokens": 93184,
+        "cacheWriteTokens": 0
+      }
+    ]
+  },
+  {
+    "label": "RW5",
+    "provider": "cli:codex-cli",
+    "model": "gpt-6.2-sol",
+    "elapsedSeconds": 569.3,
+    "turns": 1,
+    "toolEventsByCallId": 21,
+    "failedToolIds": 0,
+    "timelineReads": 1,
+    "nativeSleepCalls": 6,
+    "manualJobLookups": 2,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 12060,
+        "outputTokens": 1679,
+        "cacheReadTokens": 617802,
+        "reasoningTokens": 140,
+        "totalTokens": 631541
+      }
+    ]
+  },
+  {
+    "label": "RW5-worker",
+    "provider": "cli:codex-cli",
+    "model": "gpt-6.2-sol",
+    "elapsedSeconds": 207.3,
+    "turns": 1,
+    "toolEventsByCallId": 7,
+    "failedToolIds": 1,
+    "timelineReads": 0,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 7133,
+        "outputTokens": 1143,
+        "cacheReadTokens": 301765,
+        "reasoningTokens": 189,
+        "totalTokens": 310041
+      }
+    ]
+  },
+  {
+    "label": "RW6",
+    "provider": "cli:codex-cli",
+    "model": "gpt-6.2-sol",
+    "elapsedSeconds": 685.2,
+    "turns": 2,
+    "toolEventsByCallId": 14,
+    "failedToolIds": 0,
+    "timelineReads": 2,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 1,
+    "jobNotices": 1,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 10847,
+        "outputTokens": 1529,
+        "cacheReadTokens": 300375,
+        "reasoningTokens": 306,
+        "totalTokens": 312751
+      },
+      {
+        "inputTokens": 1704,
+        "outputTokens": 537,
+        "cacheReadTokens": 199983,
+        "reasoningTokens": 7,
+        "totalTokens": 202224
+      }
+    ]
+  },
+  {
+    "label": "RW6-worker",
+    "provider": "cli:codex-cli",
+    "model": "gpt-6.2-sol",
+    "elapsedSeconds": 362.9,
+    "turns": 1,
+    "toolEventsByCallId": 7,
+    "failedToolIds": 1,
+    "timelineReads": 1,
+    "nativeSleepCalls": 0,
+    "manualJobLookups": 0,
+    "jobNotices": 0,
+    "autoTitleRequests": 0,
+    "usage": [
+      {
+        "inputTokens": 7152,
+        "outputTokens": 845,
+        "cacheReadTokens": 204101,
+        "reasoningTokens": 149,
+        "totalTokens": 212098
+      }
+    ]
+  }
+]

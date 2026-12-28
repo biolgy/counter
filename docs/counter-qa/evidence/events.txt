@@ -1,0 +1,54 @@
+session-faf7f5da { atlas_query: 10, project_apply_change: 4, flow_delegate: 3 } []
+c9c05360-17c9-49 {
+  glob: 2,
+  read: 4,
+  edit: 1,
+  bash: 2,
+  atlas_query: 4,
+  command_pipeline: 1
+} [ 105, 243 ]
+9c5378cb-8726-4a { read: 3, atlas_query: 4, bash: 2 } []
+session-d50e5180 {
+  'commandExecution completed': 3,
+  'timeline_read failed': 1,
+  'workspace_read failed': 1,
+  'project_apply_change failed': 1
+} [ 147 ]
+session-750f0db0 {
+  'Bash failed': 1,
+  'ToolSearch completed': 1,
+  'Bash completed': 2,
+  'mcp__counter__timeline_read completed': 3,
+  'Read completed': 3,
+  'mcp__counter__design_read completed': 1,
+  'mcp__counter__design_publish completed': 1,
+  'design_publish completed': 1
+} [ 104 ]
+session-5f44b80b {
+  'Bash failed': 2,
+  'Bash completed': 1,
+  'ToolSearch completed': 2,
+  'Read completed': 3,
+  'mcp__counter__workspace_read completed': 2,
+  'mcp__counter__timeline_read completed': 2,
+  'mcp__counter__run_command completed': 7,
+  'Edit failed': 1,
+  'mcp__counter__subagent completed': 1,
+  'subagent failed': 1,
+  'Write failed': 1,
+  'mcp__counter__project_apply_change completed': 2,
+  'mcp__counter__job_wait completed': 1
+} [ 61 ]
+session-0e367a75 {
+  'ToolSearch completed': 1,
+  'mcp__counter__timeline_read completed': 4
+} [ 12 ]
+session-d0f678e3 {} []
+run_command completed 24
+run_command completed 51
+subagent failed 52
+run_command completed 43
+run_command completed 64
+run_command completed 59
+run_command completed 99
+run_command completed 44

@@ -1,0 +1,192 @@
+[
+  {
+    "scenario": "batchFocus",
+    "rangeSizes": [],
+    "atlasOps": [],
+    "distinctCliSessions": 1,
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "turnEndsMs": [
+      35425
+    ],
+    "calls": {
+      "read_file": 1,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 20224,
+        "cacheRead": 25700,
+        "output": 1849
+      }
+    ]
+  },
+  {
+    "scenario": "batchFocus",
+    "rangeSizes": [
+      9,
+      1
+    ],
+    "atlasOps": [
+      "project_map",
+      "search",
+      "read_range",
+      "search",
+      "read_range"
+    ],
+    "distinctCliSessions": 1,
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "turnEndsMs": [
+      20070
+    ],
+    "calls": {
+      "read_file": 2,
+      "MCP Tool atlas_query": 5
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 24378,
+        "cacheRead": 61721,
+        "output": 2166
+      }
+    ]
+  },
+  {
+    "scenario": "batchLow",
+    "rangeSizes": [],
+    "atlasOps": [],
+    "distinctCliSessions": 1,
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "turnEndsMs": [
+      37255
+    ],
+    "calls": {
+      "read_file": 1,
+      "run_command": 1,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 20547,
+        "cacheRead": 26083,
+        "output": 1779
+      }
+    ]
+  },
+  {
+    "scenario": "batchLow",
+    "rangeSizes": [
+      10
+    ],
+    "atlasOps": [
+      "project_map",
+      "search",
+      "read_range",
+      "search"
+    ],
+    "distinctCliSessions": 1,
+    "role": "atlas",
+    "model": "gemini-helium-low",
+    "models": [
+      "gemini-helium-low"
+    ],
+    "turnEndsMs": [
+      19987
+    ],
+    "calls": {
+      "read_file": 1,
+      "MCP Tool atlas_query": 4
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 21421,
+        "cacheRead": 44374,
+        "output": 1738
+      }
+    ]
+  },
+  {
+    "scenario": "batchMedium",
+    "rangeSizes": [],
+    "atlasOps": [],
+    "distinctCliSessions": 1,
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "turnEndsMs": [
+      52263
+    ],
+    "calls": {
+      "read_file": 1,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 20519,
+        "cacheRead": 25799,
+        "output": 3088
+      }
+    ]
+  },
+  {
+    "scenario": "batchMedium",
+    "rangeSizes": [
+      10,
+      10,
+      5
+    ],
+    "atlasOps": [
+      "project_map",
+      "search",
+      "read_range",
+      "read_range",
+      "read_range",
+      "search"
+    ],
+    "distinctCliSessions": 1,
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "models": [
+      "gemini-helium-medium"
+    ],
+    "turnEndsMs": [
+      24673
+    ],
+    "calls": {
+      "read_file": 2,
+      "MCP Tool atlas_query": 6
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 24688,
+        "cacheRead": 63903,
+        "output": 2534
+      }
+    ]
+  }
+]

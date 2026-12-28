@@ -1,0 +1,405 @@
+[
+  {
+    "scenario": "scoutA",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      31668
+    ],
+    "calls": {
+      "read_file": 8,
+      "run_command": 4
+    },
+    "failed": [],
+    "sourceReads": [
+      "package.json",
+      "web/cart.js",
+      "tests/checkout.js",
+      "services/checkout.js",
+      "policies/shipping.js",
+      "gateway/orders.js",
+      "services/pricing.js"
+    ],
+    "usage": [
+      {
+        "input": 26881,
+        "cacheRead": 58576,
+        "output": 2774
+      }
+    ]
+  },
+  {
+    "scenario": "scoutB",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      21115,
+      59590
+    ],
+    "calls": {
+      "read_file": 12,
+      "MCP Tool atlas": 1,
+      "run_command": 1
+    },
+    "failed": [],
+    "sourceReads": [
+      "tests/shipping.js",
+      "services/checkout.js",
+      "web/cart.js",
+      "gateway/orders.js",
+      "tests/cart.js",
+      "tests/orders.js",
+      "tests/checkout.js",
+      "services/pricing.js",
+      "policies/shipping.js",
+      "tests/pricing.js",
+      "package.json"
+    ],
+    "usage": [
+      {
+        "input": 19970,
+        "cacheRead": 25738,
+        "output": 687
+      },
+      {
+        "input": 25222,
+        "cacheRead": 52798,
+        "output": 2075
+      }
+    ]
+  },
+  {
+    "scenario": "scoutB",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      30256
+    ],
+    "calls": {
+      "read_file": 15,
+      "MCP Tool atlas_query": 11
+    },
+    "failed": [
+      "MCP Tool timeline_read"
+    ],
+    "sourceReads": [
+      "services/checkout.js",
+      "package.json",
+      "gateway/checkout.js",
+      "tests/shipping.js",
+      "policies/shipping.js",
+      "web/checkout.js",
+      "tests/checkout.js",
+      "tests/orders.js",
+      "tests/pricing.js",
+      "gateway/orders.js",
+      "web/cart.js",
+      "services/pricing.js",
+      "tests/cart.js"
+    ],
+    "usage": [
+      {
+        "input": 29914,
+        "cacheRead": 80026,
+        "output": 3842
+      }
+    ]
+  },
+  {
+    "scenario": "scoutC",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      42168
+    ],
+    "calls": {
+      "read_file": 7,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [
+      "services/pricing.js",
+      "web/cart.js",
+      "gateway/orders.js",
+      "tests/checkout.js",
+      "policies/shipping.js",
+      "services/checkout.js"
+    ],
+    "usage": [
+      {
+        "input": 22414,
+        "cacheRead": 40239,
+        "output": 1741
+      }
+    ]
+  },
+  {
+    "scenario": "scoutC",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      22308
+    ],
+    "calls": {
+      "read_file": 11,
+      "MCP Tool atlas_query": 10
+    },
+    "failed": [],
+    "sourceReads": [
+      "tests/shipping.js",
+      "gateway/checkout.js",
+      "tests/checkout.js",
+      "services/checkout.js",
+      "policies/shipping.js",
+      "web/checkout.js",
+      "services/pricing.js",
+      "web/cart.js",
+      "gateway/orders.js"
+    ],
+    "usage": [
+      {
+        "input": 29120,
+        "cacheRead": 73932,
+        "output": 2417
+      }
+    ]
+  },
+  {
+    "scenario": "scoutD",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      50987
+    ],
+    "calls": {
+      "read_file": 7,
+      "run_command": 1,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [
+      "gateway/orders.js",
+      "web/cart.js",
+      "policies/shipping.js",
+      "services/pricing.js",
+      "tests/checkout.js",
+      "services/checkout.js"
+    ],
+    "usage": [
+      {
+        "input": 23300,
+        "cacheRead": 41693,
+        "output": 1754
+      }
+    ]
+  },
+  {
+    "scenario": "scoutD",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      28106
+    ],
+    "calls": {
+      "read_file": 8,
+      "MCP Tool atlas_query": 10
+    },
+    "failed": [],
+    "sourceReads": [
+      "policies/shipping.js",
+      "tests/checkout.js",
+      "gateway/orders.js",
+      "services/checkout.js",
+      "web/cart.js",
+      "services/pricing.js"
+    ],
+    "usage": [
+      {
+        "input": 40655,
+        "cacheRead": 59960,
+        "output": 2375
+      }
+    ]
+  },
+  {
+    "scenario": "scoutE",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      79797
+    ],
+    "calls": {
+      "read_file": 1,
+      "run_command": 1,
+      "MCP Tool atlas": 2
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 34672,
+        "cacheRead": 12529,
+        "output": 2492
+      }
+    ]
+  },
+  {
+    "scenario": "scoutE",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      26662
+    ],
+    "calls": {
+      "read_file": 12,
+      "MCP Tool atlas_query": 6
+    },
+    "failed": [],
+    "sourceReads": [
+      "tests/shipping.js",
+      "policies/shipping.js",
+      "tests/checkout.js",
+      "services/checkout.js",
+      "tests/cart.js",
+      "gateway/orders.js",
+      "web/cart.js",
+      "tests/orders.js",
+      "tests/pricing.js",
+      "services/pricing.js"
+    ],
+    "usage": [
+      {
+        "input": 26212,
+        "cacheRead": 57703,
+        "output": 2487
+      }
+    ]
+  },
+  {
+    "scenario": "scoutE",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      30560
+    ],
+    "calls": {
+      "MCP Tool atlas_query": 13,
+      "read_file": 6
+    },
+    "failed": [
+      "atlas_expand.json",
+      "atlas_query.json",
+      "MCP Tool atlas_query",
+      "MCP Tool atlas_query",
+      "MCP Tool atlas_query",
+      "MCP Tool atlas_query"
+    ],
+    "sourceReads": [
+      "services/checkout.js",
+      "policies/shipping.js",
+      "services/pricing.js",
+      "gateway/orders.js",
+      "web/cart.js",
+      "tests/checkout.js"
+    ],
+    "usage": [
+      {
+        "input": 33779,
+        "cacheRead": 103054,
+        "output": 2779
+      }
+    ]
+  },
+  {
+    "scenario": "scoutF",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      46690
+    ],
+    "calls": {
+      "read_file": 1,
+      "MCP Tool atlas": 1
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 20261,
+        "cacheRead": 25716,
+        "output": 2566
+      }
+    ]
+  },
+  {
+    "scenario": "scoutF",
+    "role": "atlas",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      28580
+    ],
+    "calls": {
+      "read_file": 2,
+      "MCP Tool atlas_query": 18
+    },
+    "failed": [],
+    "sourceReads": [],
+    "usage": [
+      {
+        "input": 25223,
+        "cacheRead": 62940,
+        "output": 2821
+      }
+    ]
+  },
+  {
+    "scenario": "smallB",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      12365
+    ],
+    "calls": {
+      "read_file": 2,
+      "edit_file": 1,
+      "MCP Tool run_command": 1
+    },
+    "failed": [],
+    "sourceReads": [
+      "policies/shipping.js"
+    ],
+    "usage": [
+      {
+        "input": 22272,
+        "cacheRead": 39067,
+        "output": 743
+      }
+    ]
+  },
+  {
+    "scenario": "stageB",
+    "role": "main",
+    "model": "gemini-helium-medium",
+    "turnEndsMs": [
+      27837
+    ],
+    "calls": {
+      "read_file": 4,
+      "MCP Tool flow_read": 1,
+      "MCP Tool switch_role": 1,
+      "edit_file": 1,
+      "MCP Tool run_command": 1
+    },
+    "failed": [],
+    "sourceReads": [
+      "policies/shipping.js"
+    ],
+    "usage": [
+      {
+        "input": 27594,
+        "cacheRead": 69765,
+        "output": 1647
+      }
+    ]
+  }
+]

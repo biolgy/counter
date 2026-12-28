@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "codex-cli",
+  "name": "Codex CLI",
+  "binary": "codex",
+  "versionArgs": [
+    "--version"
+  ],
+  "launchArgs": ["app-server", "--stdio"],
+  "protocol": "codex-app-server",
+  "verified": true,
+  "capabilities": {
+    "usageSupported": true,
+    "nativeTools": true,
+    "httpMcp": true,
+    "systemPromptAppend": true,
+    "images": false
+  },
+  "discovery": {
+    "models": {
+      "mode": "rpc",
+      "query": "rpc:model/list",
+      "rpcMethod": "model/list",
+      "cacheFile": "~/.codex/models_cache.json",
+      "args": [
+        "app-server",
+        "--stdio"
+      ],
+      "mapping": {
+        "itemsPath": "data",
+        "id": "id",
+        "alternateId": "model",
+        "label": "displayName",
+        "efforts": "supportedReasoningEfforts",
+        "effortId": "reasoningEffort"
+      },
+      "cacheMapping": {
+        "itemsPath": "models",
+        "id": "slug",
+        "contextWindow": "context_window"
+      }
+    },
+    "usage": {
+      "mode": "rpc",
+      "query": "rpc:account/rateLimits/read",
+      "rpcMethod": "account/rateLimits/read",
+      "format": "rate-limits",
+      "args": [
+        "app-server",
+        "--stdio"
+      ],
+      "mapping": {
+        "mode": "windows",
+        "itemsPath": "rateLimits",
+        "groupsPath": "rateLimitsByLimitId",
+        "usedPercent": "usedPercent",
+        "durationMinutes": "windowDurationMins",
+        "resetAt": "resetsAt"
+      }
+    },
+    "commands": {
+      "rpcMethod": "skills/list",
+      "defaults": [
+        { "name": "compact", "description": "Compact conversation history" },
+        { "name": "review", "description": "Review current changes" },
+        { "name": "status", "description": "Show session status" },
+        { "name": "model", "description": "Switch model" },
+        { "name": "diff", "description": "Show working tree diff" },
+        { "name": "init", "description": "Initialize project instructions" },
+        { "name": "mcp", "description": "Inspect MCP servers" },
+        { "name": "permissions", "description": "Show or adjust permissions" },
+        { "name": "new", "description": "Start a new thread" },
+        { "name": "resume", "description": "Resume a previous thread" }
+      ]
+    }
+  },
+  "operations": {
+    "jobDelivery": { "mode": "active-turn", "rpcMethod": "turn/steer" },
+    "fork": {
+      "mode": "rpc-method",
+      "rpcMethod": "thread/fork",
+      "sessionIdParam": "threadId",
+      "sessionIdPath": "thread.id"
+    },
+    "rewind": {
+      "mode": "fork-at-turn",
+      "turnIdParam": "lastTurnId",
+      "rpcMethod": "thread/fork",
+      "sessionIdParam": "threadId",
+      "sessionIdPath": "thread.id"
+    },
+    "compact": {
+      "mode": "rpc-method",
+      "rpcMethod": "thread/compact/start"
+    },
+    "setModel": {
+      "mode": "route-state"
+    },
+    "setEffort": {
+      "mode": "route-state"
+    }
+  },
+  "mcp": {
+    "mode": "config-override",
+    "configKey": "mcp_servers.counter"
+  }
+}

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/counter/project/README.md
+/:
+  en: 1d31e75dcb9d29a5
+  zh: e367d964bda1d140
+/counter-project:
+  en: b53ff9e02ddcc816
+  zh: 30e0844f53a66138
+/counter-project/summary:
+  en: 1bd1c26e642821bc
+  zh: fca194a71f434a1b
+/counter-project/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/counter-project/use-this-package:
+  en: 6a1f49ca85abea9c
+  zh: 403f23be56830ba3
+/counter-project/understand-the-implementation:
+  en: 49de7bb9e797ab1a
+  zh: 58d8acf0709c5175
+/counter-project/further-exploration:
+  en: 79a1953d17dc9d98
+  zh: 490a309abce50771
+/counter-project/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/counter-project/model-experience/delegated-context:
+  en: 71a7cbd7b9a6b296
+  zh: 0aa3cfc04686d215
+/counter-project/model-experience/delegated-context/what-the-model-sees:
+  en: 9193916582a00b54
+  zh: e01a898298a722ea
+/counter-project/model-experience/delegated-context/token-effect:
+  en: fbb3f5bb698dcd6b
+  zh: f42f79e728ddd44d
+/counter-project/model-experience/delegated-context/kv-cache-effect:
+  en: 0fd58f880a218f82
+  zh: 5ff0598d31180fb3
+/counter-project/known-limitations-and-deferred-work:
+  en: c6a5c4666d7af4b4
+  zh: 81c5147812133abd
+/counter-project/known-limitations-and-deferred-work/dev-note:
+  en: b106e2a520c4a607
+  zh: 353fb3bc72eae884

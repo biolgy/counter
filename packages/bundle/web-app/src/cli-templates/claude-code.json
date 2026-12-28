@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "claude-code",
+  "name": "Claude Code",
+  "binary": "claude",
+  "versionArgs": [
+    "--version"
+  ],
+  "launchArgs": ["-p", "--output-format", "stream-json", "--verbose"],
+  "sandboxArgs": {
+    "workspace-write": ["--allowedTools", "Edit(./**)", "Write(./**)"],
+    "read-only": ["--permission-mode", "plan"]
+  },
+  "protocol": "claude-stream-json",
+  "verified": true,
+  "capabilities": {
+    "usageSupported": true,
+    "nativeTools": true,
+    "httpMcp": true,
+    "systemPromptAppend": true,
+    "images": false
+  },
+  "discovery": {
+    "models": {
+      "mode": "json-file",
+      "query": "claude:settings",
+      "cacheFile": "~/.claude/settings.json",
+      "mapping": {
+        "values": [
+          "model",
+          "env.ANTHROPIC_MODEL",
+          "env.ANTHROPIC_DEFAULT_SONNET_MODEL",
+          "env.ANTHROPIC_DEFAULT_OPUS_MODEL",
+          "env.ANTHROPIC_DEFAULT_HAIKU_MODEL",
+          "env.CLAUDE_CODE_SUBAGENT_MODEL"
+        ],
+        "keysPath": "modelSettings",
+        "environmentModel": "ANTHROPIC_MODEL",
+        "fallbackAliases": [
+          "sonnet",
+          "opus",
+          "haiku"
+        ]
+      }
+    },
+    "usage": {
+      "mode": "print-command",
+      "query": "claude:usage",
+      "args": [
+        "-p",
+        "--output-format",
+        "text",
+        "/usage"
+      ],
+      "format": "text"
+    },
+    "commands": {
+      "initField": "slash_commands",
+      "defaults": [
+        { "name": "compact", "description": "Compact conversation history" },
+        { "name": "clear", "description": "Clear conversation history" },
+        { "name": "usage", "description": "Check usage quota" },
+        { "name": "context", "description": "Inspect context window usage" },
+        { "name": "code-review", "description": "Review code changes" },
+        { "name": "goal", "description": "Run a goal loop" },
+        { "name": "verify", "description": "Verify changes" },
+        { "name": "debug", "description": "Debug an issue" },
+        { "name": "simplify", "description": "Simplify code" },
+        { "name": "update-config", "description": "Update CLI configuration" },
+        { "name": "reload-skills", "description": "Reload installed skills" },
+        { "name": "mcp", "description": "Inspect MCP servers" },
+        { "name": "model", "description": "Switch model" },
+        { "name": "status", "description": "Show session status" }
+      ]
+    }
+  },
+  "operations": {
+    "fork": {
+      "mode": "cli-flag",
+      "argsTemplate": [
+        "--resume",
+        "{{sessionId}}",
+        "--fork-session"
+      ]
+    },
+    "rewind": {
+      "mode": "truncate-replay"
+    },
+    "compact": {
+      "mode": "slash-command",
+      "command": "/compact"
+    },
+    "setModel": {
+      "mode": "cli-flag",
+      "flag": "--model"
+    },
+    "setEffort": {
+      "mode": "cli-flag",
+      "flag": "--effort"
+    }
+  },
+  "mcp": {
+    "mode": "cli-flag",
+    "flag": "--mcp-config",
+    "allowedToolsFlag": "--allowedTools",
+    "allowedToolsPattern": "mcp__counter__*"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "antigravity-cli",
+  "name": "Antigravity CLI",
+  "binary": "agy",
+  "versionArgs": ["--version"],
+  "launchArgs": ["acp", "--process-per-session"],
+  "protocol": "acp-stdio",
+  "verified": true,
+  "capabilities": {
+    "usageSupported": true,
+    "nativeTools": true,
+    "httpMcp": true,
+    "systemPromptAppend": true,
+    "images": true
+  },
+  "discovery": {
+    "models": {
+      "mode": "subcommand",
+      "query": "models"
+    },
+    "usage": {
+      "mode": "subcommand",
+      "query": "usage",
+      "format": "tsv"
+    },
+    "commands": {
+      "defaults": [
+        { "name": "plan", "description": "Plan before executing" },
+        { "name": "compact", "description": "Compact conversation history" },
+        { "name": "goal", "description": "Run a long-running goal loop" },
+        { "name": "schedule", "description": "Schedule a timer or recurring task" },
+        { "name": "browser", "description": "Interact with live web pages" },
+        { "name": "grill-me", "description": "Align on design decisions interactively" },
+        { "name": "teamwork", "description": "Delegate to autonomous agent team" },
+        { "name": "learn", "description": "Persist learned behavior for future tasks" },
+        { "name": "boost", "description": "Deep thinking and rigorous verification" },
+        { "name": "theme", "description": "Customize UI theme" },
+        { "name": "plugin", "description": "Manage plugins" },
+        { "name": "automation", "description": "Manage background automations" }
+      ]
+    }
+  },
+  "operations": {
+    "fork": {
+      "mode": "acp-native",
+      "rpcMethod": "session/fork"
+    },
+    "rewind": {
+      "mode": "truncate-replay"
+    },
+    "compact": {
+      "mode": "slash-command",
+      "command": "/compact"
+    },
+    "setModel": {
+      "mode": "rpc-method",
+      "rpcMethod": "session/set_model"
+    },
+    "setEffort": {
+      "mode": "route-state"
+    }
+  },
+  "mcp": {
+    "mode": "acp-capability",
+    "catalogScope": "role"
+  }
+}

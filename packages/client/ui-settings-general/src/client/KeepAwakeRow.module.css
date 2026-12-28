@@ -1,0 +1,48 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.title {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* A quiet status line: a 6px dot plus secondary label text stays far below the emphasis budget. */
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--counter-muted-foreground);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.holding,
+.waiting {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.holding {
+  background: var(--counter-success);
+}
+
+.waiting {
+  background: var(--counter-border);
+  border: 0.5px solid var(--counter-input);
+}
+
+.error {
+  margin-top: 6px;
+  color: var(--counter-destructive);
+  font-size: 12px;
+  line-height: 18px;
+}

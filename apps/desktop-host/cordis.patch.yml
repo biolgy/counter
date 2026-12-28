@@ -1,0 +1,51 @@
+# Counter Desktop Host Profile Patch
+# Disables all DeepSeek account, login, feedback, preset, telemetry,
+# official model, and DeepSeek data-management plugins.
+
+
+- id: agent-default-model
+  config:
+    provider: counter-unconfigured
+    model: unconfigured
+
+
+
+# Hide upstream manual Agent Teams UI switch (backend `agent-team` service stays enabled for Counter Flow).
+# Counter agents run clean Counter presets instead of the upstream standard preset.
+- id: agent-preset-registry
+  config:
+    default: counter-main
+# Sessions recorded before the Counter presets existed resume under `standard`;
+# keep them on the clean Main composition instead of the upstream full toolset.
+- id: preset-standard
+  config:
+    id: standard
+    name: Counter Main
+    description: Legacy Counter Main orchestrator composition.
+    order: 1
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: "You are Counter's Main Orchestrator powered by the {{model}} model. Clarify intent, keep the project plan and confirmed decisions current, delegate execution to Flow roles, verify outcomes, and report evidence-backed progress."
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: compaction
+        name: cordis:group
+        group: true
+        isolate:
+          compaction: true
+          toolResultPruner: true
+        config:
+          - id: compaction-basic
+            name: '@deepseek-ai/dsh-compaction-basic'
+          - id: command-compact
+            name: '@deepseek-ai/dsh-command-compact'
+          - id: tool-result-pruner
+            name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+            config:
+              thresholdChars: 8192
+              headChars: 4096
+              tailChars: 1024
+      - id: tool-ask-user
+        name: '@deepseek-ai/dsh-tool-ask-user'

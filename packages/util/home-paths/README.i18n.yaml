@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/util/home-paths/README.md
+/:
+  en: 78e00257b3ffd1b3
+  zh: 9c8d9be9309a50e0
+/deepseek-ai-dsh-home-paths:
+  en: 6a18bcb84ce35987
+  zh: f26144b659925421
+/deepseek-ai-dsh-home-paths/summary:
+  en: 954adca2ed07217d
+  zh: ca08116f898f7508
+/deepseek-ai-dsh-home-paths/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 05f3f7f9cb2fd881
+/deepseek-ai-dsh-home-paths/use-this-package:
+  en: 5322022224da2f27
+  zh: d5cba67f4ea3e429
+/deepseek-ai-dsh-home-paths/use-this-package/resolving-the-home:
+  en: 546e3221e1462740
+  zh: b18921d23486dc39
+/deepseek-ai-dsh-home-paths/use-this-package/choosing-a-category-for-a-new-path:
+  en: 30acde3f49041a69
+  zh: e82f135f2ba3f490
+/deepseek-ai-dsh-home-paths/use-this-package/resolving-the-shared-agents-root:
+  en: 899c53a36b4a77cd
+  zh: 216532c8876d201d
+/deepseek-ai-dsh-home-paths/use-this-package/displaying-a-home:
+  en: c5261f004f6a872f
+  zh: e4e31a787818b4b8
+/deepseek-ai-dsh-home-paths/use-this-package/expanding-user-paths:
+  en: 80bf5dead177c1d8
+  zh: 6faf257afbb9c246
+/deepseek-ai-dsh-home-paths/use-this-package/canonicalizing-watch-paths:
+  en: 55c5d8179de704c5
+  zh: b86395e9605807cd
+/deepseek-ai-dsh-home-paths/understand-the-implementation:
+  en: 3f97bd4606e12d4a
+  zh: 8f09f108141a478e
+/deepseek-ai-dsh-home-paths/understand-the-implementation/source-map:
+  en: 584610e67c4aa386
+  zh: 766f77e35c65193d
+/deepseek-ai-dsh-home-paths/understand-the-implementation/resolution-rules:
+  en: e8bfcaf3bb46bc45
+  zh: 83ef209bdf8e4252
+/deepseek-ai-dsh-home-paths/understand-the-implementation/canonicalization-mechanics:
+  en: a79aecd162317dc2
+  zh: 342f9bae0231c3de
+/deepseek-ai-dsh-home-paths/further-exploration:
+  en: 35ef700f97d03364
+  zh: 076ee2093109ce8d
+/deepseek-ai-dsh-home-paths/known-limitations-and-deferred-work:
+  en: aa4aecf31a596da0
+  zh: 22dea997610fae2d
+/deepseek-ai-dsh-home-paths/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

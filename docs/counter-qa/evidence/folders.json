@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "byWorkspaceId": {
+    "8b71e57a-e04b-4ce5-b494-a656422973d7": [
+      {
+        "path": "/private<test>/小店 网页",
+        "primary": true,
+        "access": "read-write"
+      },
+      {
+        "path": "/private<test>/小店 接口",
+        "alias": "api",
+        "primary": false,
+        "access": "read-only"
+      }
+    ]
+  }
+}

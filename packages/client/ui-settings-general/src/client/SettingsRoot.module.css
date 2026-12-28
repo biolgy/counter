@@ -1,0 +1,84 @@
+.triggerRow {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+/* The notice row takes no height: its content floats above the sidebar list at
+   the row's full width, so status indicators in the trigger row do not narrow it. */
+.noticeRow {
+  position: relative;
+  height: 0;
+}
+
+.notice {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.triggerRow.railRow {
+  width: 36px;
+  margin: 8px 0 10px;
+}
+
+.trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--dsh-sidebar-label-gap);
+  width: auto;
+  height: 34px;
+  margin: 0;
+  padding: 0 calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--counter-radius, 8px);
+  background: transparent;
+  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  background-clip: padding-box;
+  cursor: pointer;
+  overflow: hidden;
+  color: var(--counter-muted-foreground, var(--dsw-alias-label-secondary));
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 20px;
+  transition:
+    background-color var(--counter-motion-control, 140ms) var(--ds-ease-in-out),
+    color var(--counter-motion-control, 140ms) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background-color: var(--counter-accent, var(--dsw-alias-interactive-bg-hover));
+    color: var(--counter-foreground, var(--dsw-alias-label-primary));
+  }
+}
+
+/* Rail trigger: the same 36x36 box and 12px rounding as the other rail
+   controls. */
+.trigger.rail {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-inline: 0;
+  background-clip: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+}

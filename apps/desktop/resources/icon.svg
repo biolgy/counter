@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#fafaf9" stroke="#e2e2de" stroke-width="4"/>
+  <rect x="126" y="126" width="772" height="772" rx="162" fill="#ffffff" stroke="#ecece7" stroke-width="2.5"/>
+  <line x1="210" y1="196" x2="246" y2="196" stroke="#d2d1cb" stroke-width="2.5"/>
+  <line x1="210" y1="196" x2="210" y2="232" stroke="#d2d1cb" stroke-width="2.5"/>
+  <line x1="814" y1="828" x2="778" y2="828" stroke="#d2d1cb" stroke-width="2.5"/>
+  <line x1="814" y1="828" x2="814" y2="792" stroke="#d2d1cb" stroke-width="2.5"/>
+  <g id="tray-glyph">
+    <g transform="translate(14, 0)">
+      <line x1="436" y1="512" x2="600" y2="512" stroke="#d2d1cb" stroke-width="4"/>
+      <line x1="752" y1="512" x2="804" y2="512" stroke="#d2d1cb" stroke-width="4"/>
+      <path d="M 678.5 362.1 A 224 224 0 1 0 678.5 661.9" fill="none" stroke="#1d1d1b" stroke-width="84"/>
+      <circle cx="680" cy="512" r="56" fill="#b6432b"/>
+    </g>
+  </g>
+</svg>

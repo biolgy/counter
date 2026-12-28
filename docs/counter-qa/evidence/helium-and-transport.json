@@ -1,0 +1,304 @@
+{
+  "acceptance": {
+    "cx1": "pass-read-only",
+    "he2": "pass",
+    "he3": "pass",
+    "he4": "failed-checkout",
+    "he5": "pass"
+  },
+  "probes": [
+    {
+      "proxy": "explicit-system",
+      "elapsedSeconds": 12,
+      "streamRetries": 0,
+      "httpsFallback": false,
+      "correct": true
+    },
+    {
+      "proxy": "inherited",
+      "elapsedSeconds": 125,
+      "streamRetries": 5,
+      "httpsFallback": true,
+      "correct": true
+    }
+  ],
+  "sessions": [
+    {
+      "label": "cx1",
+      "model": "gpt-6.2-sol",
+      "elapsedMs": 19539,
+      "turns": [
+        0
+      ],
+      "ends": [
+        19539
+      ],
+      "notices": [],
+      "firstToolMs": 7843,
+      "failed": 0,
+      "names": {
+        "workspace_read": 1,
+        "commandExecution": 1
+      },
+      "mcp": [],
+      "usageWithCache": 74110
+    },
+    {
+      "label": "he2",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 56814,
+      "turns": [
+        0,
+        48289
+      ],
+      "ends": [
+        32169,
+        56814
+      ],
+      "notices": [
+        48305
+      ],
+      "firstToolMs": 11441,
+      "failed": 0,
+      "names": {
+        "read_file": 8,
+        "run_command": 2,
+        "workspace_read": 3,
+        "timeline_read": 1,
+        "edit_file": 1,
+        "subagent": 1,
+        "project_apply_change": 1
+      },
+      "mcp": [
+        [
+          "workspace_read",
+          10
+        ],
+        [
+          "timeline_read",
+          6
+        ],
+        [
+          "workspace_read",
+          12
+        ],
+        [
+          "subagent",
+          41
+        ],
+        [
+          "project_apply_change",
+          5
+        ],
+        [
+          "run_command",
+          76
+        ],
+        [
+          "workspace_read",
+          8
+        ]
+      ],
+      "usageWithCache": 167394,
+      "delegatedAtMs": 25003,
+      "deliveryDelayMs": 286
+    },
+    {
+      "label": "he2-worker",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 23016,
+      "turns": [
+        0
+      ],
+      "ends": [
+        23016
+      ],
+      "notices": [],
+      "firstToolMs": 10005,
+      "failed": 0,
+      "names": {
+        "read_file": 2,
+        "edit_file": 1,
+        "run_command": 1
+      },
+      "mcp": [
+        [
+          "run_command",
+          63
+        ]
+      ],
+      "usageWithCache": 83261
+    },
+    {
+      "label": "he3",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 59359,
+      "turns": [
+        0,
+        53157
+      ],
+      "ends": [
+        38135,
+        59359
+      ],
+      "notices": [
+        53173
+      ],
+      "firstToolMs": 11152,
+      "failed": 0,
+      "names": {
+        "run_command": 3,
+        "read_file": 8,
+        "workspace_read": 2,
+        "timeline_read": 1,
+        "edit_file": 1,
+        "subagent": 1,
+        "project_apply_change": 1
+      },
+      "mcp": [
+        [
+          "workspace_read",
+          9
+        ],
+        [
+          "timeline_read",
+          7
+        ],
+        [
+          "workspace_read",
+          8
+        ],
+        [
+          "subagent",
+          52
+        ],
+        [
+          "project_apply_change",
+          4
+        ],
+        [
+          "run_command",
+          67
+        ]
+      ],
+      "usageWithCache": 167692,
+      "delegatedAtMs": 27425,
+      "deliveryDelayMs": 289
+    },
+    {
+      "label": "he3-worker",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 25459,
+      "turns": [
+        0
+      ],
+      "ends": [
+        25459
+      ],
+      "notices": [],
+      "firstToolMs": 10810,
+      "failed": 0,
+      "names": {
+        "read_file": 2,
+        "edit_file": 1,
+        "run_command": 2
+      },
+      "mcp": [
+        [
+          "run_command",
+          62
+        ],
+        [
+          "run_command",
+          30
+        ]
+      ],
+      "usageWithCache": 85923
+    },
+    {
+      "label": "he4",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 49611,
+      "turns": [
+        0
+      ],
+      "ends": [
+        49611
+      ],
+      "notices": [],
+      "firstToolMs": 8314,
+      "failed": 1,
+      "names": {
+        "read_file": 7,
+        "run_command": 3,
+        "workspace_read": 2,
+        "timeline_read": 1,
+        "edit_file": 1,
+        "project_apply_change": 1
+      },
+      "mcp": [
+        [
+          "workspace_read",
+          10
+        ],
+        [
+          "timeline_read",
+          6
+        ],
+        [
+          "workspace_read",
+          6
+        ],
+        [
+          "project_apply_change",
+          12
+        ],
+        [
+          "run_command",
+          55
+        ],
+        [
+          "run_command",
+          71
+        ]
+      ],
+      "usageWithCache": 147778
+    },
+    {
+      "label": "he5",
+      "model": "gemini-helium-medium",
+      "elapsedMs": 39988,
+      "turns": [
+        0
+      ],
+      "ends": [
+        39988
+      ],
+      "notices": [],
+      "firstToolMs": 11550,
+      "failed": 0,
+      "names": {
+        "read_file": 7,
+        "run_command": 3,
+        "timeline_read": 1,
+        "edit_file": 2,
+        "project_apply_change": 1
+      },
+      "mcp": [
+        [
+          "timeline_read",
+          9
+        ],
+        [
+          "project_apply_change",
+          8
+        ],
+        [
+          "run_command",
+          111
+        ]
+      ],
+      "usageWithCache": 136365
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@counter/project",
+  "description": "Counter local-first project metadata, tasks, versioned assets, Context Pack, runs, and migration store backed by node:sqlite",
+  "version": "0.1.0",
+  "private": true,
+  "files": ["lib"],
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "telemetry": {
+    "totalCalls": 7,
+    "compactCalls": 0,
+    "rawCalls": 7,
+    "successCount": 7,
+    "failureCount": 0,
+    "spilledLogCount": 0,
+    "rawBytesTotal": 2825,
+    "returnedBytesTotal": 2982,
+    "savedBytesTotal": 0,
+    "byKind": {
+      "run": 2,
+      "git_diff": 3,
+      "test": 2
+    }
+  }
+}

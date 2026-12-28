@@ -1,0 +1,111 @@
+.trigger[data-slot="select-trigger"] {
+  width: auto;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 220px;
+  height: 28px;
+  padding: 0 4px 0 12px;
+  border: none;
+  /* Rounded chip chrome, matching the sibling model trigger. */
+  border-radius: var(--dsw-radius-sm);
+  outline: none;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trigger:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.trigger[data-slot="select-trigger"]:focus-visible {
+  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+.trigger:disabled {
+  color: var(--dsw-alias-label-dimmed);
+  cursor: default;
+}
+
+.triggerIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+/* Keep the composer mode visible beside its label. */
+.triggerIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.triggerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.optionLabelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  font: 500 10px/14px var(--ds-font-family-code);
+  padding: 0 4px;
+}
+
+.menu {
+  min-width: 188px;
+  max-width: min(340px, calc(100vw - 24px));
+}
+
+.menu [data-slot="select-item"] > span:last-child {
+  min-width: 0;
+  display: flex;
+}
+
+.confirm {
+  width: min(410px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.confirm [data-slot="alert-dialog-description"] { line-height: 1.7; }
+.consent { font-size: 13px; line-height: 1.5; }
+
+.trigger > svg { transition: transform 140ms ease; }
+.trigger[data-state="open"] > svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .trigger > svg { transition: none; }
+}
+
+/* Narrow composer: mode text collapses while icons stay visible.
+   Only triggers that actually carry a mode glyph drop their label —
+   a host-configured mode without one keeps its text as the sole identifier.
+   The 460px cut is the point where the row (attach + modes + model + send)
+   starts squeezing labels; the container is the composer row (InputBar .row —
+   anonymous query because CSS modules hash container-names per module). */
+@container (max-width: 460px) {
+  .triggerIcon ~ .triggerLabel {
+    display: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "adaptation du modèle pi-ai",
+    "description": "Achemine les requêtes de modèles de Counter via les fournisseurs pi-ai et des passerelles personnalisées."
+  }
+}

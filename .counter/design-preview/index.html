@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Counter · Design Proposal v2 · Quiet Instrument</title>
+<style>
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+    --r-control: 6px;
+    --r-surface: 10px;
+    --r-frame: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body[data-theme="light"] {
+    --bg-app: #EFEDE7;
+    --canvas: #F5F3EE;
+    --surface: #FBFAF7;
+    --elevated: #FFFFFF;
+    --ink: #191816;
+    --ink-2: #3B3935;
+    --muted: #6C6860;
+    --faint: #99948A;
+    --line: #E4E0D7;
+    --line-strong: #D5D0C4;
+    --accent: #A64B2A;
+    --accent-soft: #F3E6DF;
+    --success: #3D7A5B;
+    --success-soft: #E6EFE9;
+    --warn: #9A6B24;
+    --danger: #B0473C;
+    --user-bubble: #EDEAE2;
+    --shadow: 0 30px 80px -34px rgba(25,24,22,.30), 0 4px 16px -8px rgba(25,24,22,.10);
+    --window-hairline: #DCD7CB;
+    --canvas-grid: rgba(25,24,22,.055);
+    --preview-bg: #ECE9E2;
+  }
+  body[data-theme="dark"] {
+    --bg-app: #090908;
+    --canvas: #111110;
+    --surface: #161615;
+    --elevated: #1C1B19;
+    --ink: #EEEAE1;
+    --ink-2: #CFCAC0;
+    --muted: #A29C91;
+    --faint: #6F6A61;
+    --line: #2A2825;
+    --line-strong: #3A3732;
+    --accent: #D88B69;
+    --accent-soft: #2E211B;
+    --success: #6EA583;
+    --success-soft: #1B2A22;
+    --warn: #C79A58;
+    --danger: #D8776C;
+    --user-bubble: #1D1C1A;
+    --shadow: 0 30px 90px -30px rgba(0,0,0,.85);
+    --window-hairline: #2E2C28;
+    --canvas-grid: rgba(238,234,225,.05);
+    --preview-bg: #1A1917;
+  }
+  body {
+    background: var(--bg-app);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ── Review chrome ─────────────────────────────────────────────── */
+  .review-bar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 14px 28px;
+    background: color-mix(in srgb, var(--bg-app) 88%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .review-id { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .review-id strong { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .review-id span { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  .review-tools { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  }
+  .seg button {
+    appearance: none; border: 0; background: transparent; color: var(--muted);
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+  .ghost-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-2); border-radius: 8px; padding: 6px 11px; font-size: 12px;
+    cursor: pointer; transition: border-color 140ms ease, background 140ms ease;
+  }
+  .ghost-btn:hover { border-color: var(--line-strong); background: var(--elevated); }
+
+  .page { max-width: 1420px; margin: 0 auto; padding: 28px 28px 96px; }
+  .board { margin: 0 0 56px; }
+  .board[hidden] { display: none; }
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 2px 14px; }
+  .board-head h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+  .board-head p { margin: 0; font-size: 11.5px; color: var(--muted); }
+
+  .window {
+    width: 100%;
+    background: var(--canvas);
+    border: 1px solid var(--window-hairline);
+    border-radius: var(--r-frame);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .titlebar {
+    height: 38px; display: flex; align-items: center; gap: 12px;
+    padding: 0 14px; border-bottom: 1px solid var(--line);
+    background: var(--canvas);
+  }
+  .lights { display: flex; gap: 7px; width: 52px; }
+  .lights i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); opacity: .9; }
+  .tb-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border: 0; background: transparent; color: var(--muted);
+    border-radius: 6px; cursor: default;
+  }
+  .tb-btn:hover { background: var(--user-bubble); color: var(--ink); }
+  .tb-crumb { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .tb-crumb b { font-weight: 500; color: var(--ink); }
+  .tb-crumb i { color: var(--faint); font-style: normal; }
+  .tb-spacer { flex: 1; }
+  .status-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); display: inline-block; flex: none; }
+  .dot.ok { background: var(--success); }
+  .dot.run { background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  .dot.bad { background: var(--danger); }
+  .dot.warn { background: var(--warn); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .32; } }
+
+  /* ── Shared micro components ───────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 30px; padding: 0 11px; border-radius: var(--r-control);
+    border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+    font-size: 12px; white-space: nowrap; cursor: default;
+  }
+  .btn.ink { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .btn.accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); }
+  .btn.sm { height: 24px; padding: 0 8px; font-size: 11px; }
+  .btn.icon { width: 28px; padding: 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 6px;
+    border-radius: 4px; font-size: 10.5px; letter-spacing: .01em;
+    background: var(--user-bubble); color: var(--muted); white-space: nowrap;
+  }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .badge.success { background: var(--success-soft); color: var(--success); }
+  .badge.outline { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .hair { height: 1px; background: var(--line); border: 0; margin: 0; }
+  .icon { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ── Artboard 1: Conversation ──────────────────────────────────── */
+  .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 760px; }
+  .sidebar {
+    border-right: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 72%, var(--surface));
+    display: flex; flex-direction: column; padding: 12px 10px 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 2px 6px 12px; }
+  .brand-mark {
+    width: 20px; height: 20px; border: 1px solid var(--ink); border-radius: 5px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--ink);
+  }
+  .brand-name { font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .new-session {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 31px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r-control);
+    background: var(--surface); color: var(--ink-2); font-size: 12px; margin-bottom: 12px;
+  }
+  .new-session span:last-child { color: var(--faint); font-size: 10.5px; }
+  .side-label { padding: 10px 8px 5px; font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+  .session {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-control);
+    color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    position: relative;
+  }
+  .session.active { color: var(--ink); background: var(--user-bubble); }
+  .session.active::before {
+    content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--accent);
+  }
+  .session time { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .side-spacer { flex: 1; }
+  .quota { padding: 10px 8px 4px; border-top: 1px solid var(--line); display: grid; gap: 9px; }
+  .quota-row { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; align-items: baseline; }
+  .quota-row .name { font-size: 11px; color: var(--muted); }
+  .quota-row .val { font-family: var(--mono); font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .quota-row .track { grid-column: 1 / -1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .quota-row .fill { height: 100%; background: var(--ink); border-radius: 2px; }
+  .quota-row .fill.warn { background: var(--warn); }
+  .side-foot {
+    display: flex; align-items: center; justify-content: space-between; padding: 10px 6px 0;
+    border-top: 1px solid var(--line); margin-top: 8px; color: var(--muted); font-size: 11px;
+  }
+
+  .main-pane { display: flex; flex-direction: column; min-width: 0; background: var(--canvas); }
+  .chat-top {
+    height: 46px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; border-bottom: 1px solid var(--line);
+  }
+  .chat-top-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .chat-top-title h1 { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-top-title .meta { color: var(--faint); font-size: 11px; }
+  .chat-top-right { display: flex; align-items: center; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 25px; padding: 0 8px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+    font-size: 11px; color: var(--ink-2);
+  }
+  .ring { width: 16px; height: 16px; flex: none; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 2.6; }
+  .ring .bg { stroke: var(--line); }
+  .ring .fg { stroke: var(--ink-2); stroke-linecap: round; }
+  .chat-scroll { flex: 1; padding: 26px 28px 18px; overflow: hidden; }
+  .thread { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .msg-user { align-self: flex-end; max-width: 78%; }
+  .msg-user .bubble {
+    background: var(--user-bubble); border-radius: 12px 12px 4px 12px; padding: 9px 12px;
+    font-size: 13px; line-height: 1.55; color: var(--ink);
+  }
+  .msg-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .role-label { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  .msg-assistant { display: flex; flex-direction: column; gap: 11px; }
+  .assistant-text { font-size: 13px; line-height: 1.65; color: var(--ink); margin: 0; }
+  .reason {
+    display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px;
+    padding: 0; background: transparent; border: 0; width: fit-content;
+  }
+  .reason .chev { transition: transform 160ms ease; }
+  .tool-group { border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface); overflow: hidden; }
+  .tool-group-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; font-size: 11.5px; color: var(--ink-2);
+  }
+  .tool-row {
+    display: flex; align-items: center; gap: 9px; padding: 7px 12px;
+    border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted);
+  }
+  .tool-row .tname { color: var(--ink-2); font-family: var(--mono); font-size: 11px; }
+  .tool-row .targ { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .tool-row .dur { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  .delegation {
+    border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface);
+    overflow: hidden;
+  }
+  .delegation-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; }
+  .delegation-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .delegation-main b { font-weight: 500; font-size: 12px; color: var(--ink); flex: none; }
+  .delegation-main span { font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .delegation-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  .delegation-progress { height: 1px; background: var(--line); position: relative; }
+  .delegation-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; background: var(--accent); opacity: .8; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 5px;
+    padding: 2px 7px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+  }
+  .composer-wrap { padding: 0 28px 20px; }
+  .composer {
+    max-width: 720px; margin: 0 auto; border: 1px solid var(--line-strong);
+    border-radius: 12px; background: var(--surface); overflow: hidden;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .composer-input { padding: 12px 14px 6px; color: var(--faint); font-size: 13px; min-height: 42px; }
+  .composer-bar { display: flex; align-items: center; gap: 8px; padding: 7px 9px 9px; }
+  .composer-bar .spacer { flex: 1; }
+  .send-btn {
+    width: 27px; height: 27px; border-radius: 7px; border: 0; background: var(--ink); color: var(--canvas);
+    display: grid; place-items: center;
+  }
+
+  /* ── Artboard 2: Flow ──────────────────────────────────────────── */
+  .flow-layout { display: grid; grid-template-columns: 56px minmax(0, 1fr) 396px; min-height: 760px; }
+  .rail {
+    border-right: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 72%, var(--surface));
+    display: flex; flex-direction: column; align-items: center; padding: 10px 0; gap: 6px;
+  }
+  .rail .tb-btn { width: 30px; height: 30px; }
+  .rail .rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .rail-ring { width: 22px; height: 22px; }
+  .flow-backdrop { background: var(--canvas); position: relative; overflow: hidden; padding: 34px 44px; }
+  .flow-backdrop .ghost-line { height: 11px; border-radius: 3px; background: var(--line); opacity: .65; margin-bottom: 10px; }
+  .flow-backdrop .ghost-bubble { margin-left: auto; width: 42%; height: 38px; border-radius: 12px 12px 4px 12px; background: var(--user-bubble); margin-bottom: 26px; }
+  .flow-backdrop .ghost-card { height: 66px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 12px; }
+  .flow-panel { border-left: 1px solid var(--line); background: var(--canvas); display: flex; flex-direction: column; min-width: 0; }
+  .panel-head {
+    height: 46px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px 0 16px; border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .panel-head .right { display: flex; align-items: center; gap: 6px; }
+  .panel-body { flex: 1; overflow: hidden; }
+  .flow-section-label {
+    padding: 14px 16px 6px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .role-row {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+    padding: 9px 16px; border-top: 1px solid var(--line); position: relative; cursor: default;
+  }
+  .role-row:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .role-row.active { background: var(--surface); }
+  .role-row.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); border-radius: 2px; }
+  .role-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .role-id b { font-weight: 500; font-size: 12.5px; color: var(--ink); flex: none; }
+  .role-id code { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  .role-sub { padding-left: 13px; font-size: 11px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .role-right { display: flex; align-items: center; gap: 9px; color: var(--faint); font-size: 10.5px; }
+  .config-panel {
+    background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 14px 16px 15px; display: grid; gap: 12px;
+  }
+  .field { display: grid; gap: 5px; }
+  .field label { font-size: 10.5px; color: var(--muted); letter-spacing: .02em; display: flex; justify-content: space-between; }
+  .field label span { font-family: var(--mono); color: var(--faint); }
+  .input, .select {
+    height: 30px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--elevated);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 9px; font-size: 12px; color: var(--ink);
+  }
+  .input .ph { color: var(--faint); }
+  .select .chev { color: var(--faint); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .segmented { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface); gap: 2px; }
+  .segmented button {
+    border: 0; background: transparent; color: var(--muted); padding: 3px 7px; border-radius: 4px;
+    font-family: var(--mono); font-size: 10.5px; cursor: default;
+  }
+  .segmented button.on { background: var(--ink); color: var(--canvas); }
+  .saved-line { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--faint); }
+  .saved-line .ok { display: inline-flex; align-items: center; gap: 5px; color: var(--success); }
+  .flow-foot-note { padding: 10px 16px 12px; font-size: 10.5px; color: var(--faint); border-top: 1px solid var(--line); }
+
+  /* ── Artboard 3: UI Design ─────────────────────────────────────── */
+  .design-toolbar {
+    height: 46px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--canvas);
+  }
+  .design-toolbar .left, .design-toolbar .center, .design-toolbar .right { display: flex; align-items: center; gap: 8px; }
+  .design-title { font-size: 12.5px; font-weight: 500; }
+  .design-body { display: grid; grid-template-columns: 214px minmax(0, 1fr) 256px; min-height: 720px; }
+  .design-list { border-right: 1px solid var(--line); background: color-mix(in srgb, var(--canvas) 78%, var(--surface)); padding: 10px 8px; }
+  .design-item {
+    padding: 8px 9px; border-radius: var(--r-control); display: grid; gap: 3px; color: var(--muted); font-size: 12px;
+  }
+  .design-item.active { background: var(--user-bubble); color: var(--ink); }
+  .design-item .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .design-item .top b { font-weight: 500; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .design-item .sub { font-size: 10.5px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+  .design-canvas {
+    position: relative; background:
+      linear-gradient(var(--canvas-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px),
+      var(--canvas);
+    background-size: 24px 24px; padding: 26px 30px 92px; display: flex; justify-content: center; align-items: flex-start;
+  }
+  .preview-frame {
+    width: min(100%, 700px); border: 1px solid var(--line-strong); border-radius: 10px; background: var(--preview-bg);
+    box-shadow: 0 18px 40px -24px rgba(0,0,0,.25); overflow: hidden; position: relative;
+  }
+  .preview-page { background: #F7F5F0; color: #1B1A18; padding: 22px 28px 30px; }
+  .preview-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 34px; }
+  .preview-logo { font-family: Georgia, "Times New Roman", serif; font-size: 17px; letter-spacing: .01em; }
+  .preview-links { display: flex; gap: 16px; font-size: 10px; color: #7C776D; }
+  .preview-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-bottom: 26px; }
+  .preview-hero h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 32px; line-height: 1.12; margin: 0 0 12px; letter-spacing: -0.01em; color: #191816; }
+  .preview-hero p { margin: 0; font-size: 11px; line-height: 1.6; color: #78736A; max-width: 230px; }
+  .preview-search { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #CFC9BD; padding: 0 0 8px; font-size: 11px; color: #8A857B; }
+  .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .book-card { background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 6px; padding: 9px; }
+  .book-cover { height: 92px; border-radius: 4px; margin-bottom: 8px; }
+  .book-cover.a { background: #D9D2C4; }
+  .book-cover.b { background: #C9D2CD; }
+  .book-cover.c { background: #E0C9BC; }
+  .book-card b { display: block; font-size: 10.5px; font-weight: 500; color: #1D1C1A; }
+  .book-card span { font-size: 9.5px; color: #8A857B; }
+  .pin {
+    position: absolute; width: 19px; height: 19px; border-radius: 50%;
+    background: var(--ink); color: var(--canvas); font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+    display: grid; place-items: center; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .pin.p1 { top: 115px; left: 384px; }
+  .pin.p2 { top: 216px; left: 518px; }
+  .annot-dock {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 13px;
+    background: var(--elevated); border: 1px solid var(--line-strong); border-radius: 10px;
+    box-shadow: 0 14px 34px -18px rgba(0,0,0,.35); font-size: 11.5px; color: var(--ink-2);
+  }
+  .annot-dock .count { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+  .annot-dock .note { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .design-inspector { border-left: 1px solid var(--line); background: var(--canvas); padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+  .inspector-label { font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .version-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
+  .version-row:first-of-type { border-top: 0; }
+  .version-row b { font-family: var(--mono); font-size: 10.5px; color: var(--ink); font-weight: 500; }
+  .version-row p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+  .constraint { display: flex; gap: 7px; padding: 6px 0; font-size: 11.5px; color: var(--ink-2); border-top: 1px solid var(--line); }
+  .constraint:first-of-type { border-top: 0; }
+  .constraint i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex: none; }
+
+  /* ── Artboard 4: Model Hub & Settings ──────────────────────────── */
+  .settings-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; min-height: 700px; }
+  .settings-split > div + div { border-left: 1px solid var(--line); }
+  .settings-shell { display: grid; grid-template-columns: 172px minmax(0, 1fr); height: 100%; }
+  .settings-nav { border-right: 1px solid var(--line); padding: 14px 10px; background: color-mix(in srgb, var(--canvas) 76%, var(--surface)); }
+  .settings-nav .nav-title { padding: 0 8px 12px; font-size: 12.5px; font-weight: 600; }
+  .nav-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--r-control); font-size: 12px; color: var(--muted); }
+  .nav-row.active { background: var(--user-bubble); color: var(--ink); }
+  .settings-content { padding: 22px 24px; }
+  .content-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .content-head h3 { margin: 0; font-size: 17px; font-weight: 550; letter-spacing: -0.01em; }
+  .source-row {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px;
+    padding: 11px 2px; border-top: 1px solid var(--line); font-size: 12px;
+  }
+  .source-row:last-of-type { border-bottom: 1px solid var(--line); }
+  .source-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .source-main b { font-weight: 500; flex: none; }
+  .source-main .route { font-family: var(--mono); font-size: 10.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .source-right { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 10.5px; }
+  .new-source { margin-top: 22px; }
+  .new-source .tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .new-source .tabs button { border: 0; background: transparent; padding: 0 0 8px; font-size: 12px; color: var(--muted); position: relative; cursor: default; }
+  .new-source .tabs button.on { color: var(--ink); }
+  .new-source .tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid .field.full { grid-column: 1 / -1; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .saved-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .saved-setting:first-of-type { border-top: 0; }
+  .saved-setting .label b { display: block; font-weight: 500; font-size: 12.5px; }
+  .saved-setting .label span { font-size: 11px; color: var(--muted); }
+  .settings-pane-title { margin: 0 0 16px; font-size: 17px; font-weight: 550; letter-spacing: -0.01em; }
+  .callout {
+    margin-top: 18px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 8px;
+    font-size: 11px; color: var(--muted); display: grid; gap: 4px;
+  }
+  .callout b { font-weight: 500; color: var(--ink-2); }
+  .callout .removed { color: var(--danger); }
+
+  /* ── Spec sheet ────────────────────────────────────────────────── */
+  .spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .spec-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-surface);
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .spec-card h3 { margin: 0; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .swatch { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--muted); }
+  .swatch i { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); flex: none; }
+  .swatch code { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .type-specimen { display: grid; gap: 8px; }
+  .type-specimen .t1 { font-size: 20px; font-weight: 550; letter-spacing: -0.015em; }
+  .type-specimen .t2 { font-size: 13px; }
+  .type-specimen .t3 { font-size: 11.5px; color: var(--muted); }
+  .type-specimen .t4 { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .motion-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  .motion-row b { font-weight: 500; color: var(--ink); font-family: var(--mono); font-size: 10.5px; }
+  .motion-bar { height: 2px; background: var(--line); position: relative; margin-top: 5px; }
+  .motion-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
+  .copy-diff { display: grid; gap: 8px; font-size: 11.5px; }
+  .copy-diff div { display: grid; gap: 2px; }
+  .copy-diff .before { color: var(--faint); text-decoration: line-through; }
+  .copy-diff .after { color: var(--ink); }
+
+  @media (max-width: 1120px) {
+    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-split { grid-template-columns: 1fr; }
+    .settings-split > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 860px) {
+    .review-bar { flex-wrap: wrap; padding: 12px 16px; }
+    .page { padding: 18px 14px 70px; }
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .flow-layout { grid-template-columns: 56px 1fr; }
+    .flow-backdrop { display: none; }
+    .design-body { grid-template-columns: 1fr; }
+    .design-list, .design-inspector { display: none; }
+    .spec-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<div class="review-bar">
+  <div class="review-id">
+    <strong>Counter · Design Proposal v2</strong>
+    <span>Quiet Instrument · 高级克制 / shadcn/ui + AI Elements</span>
+  </div>
+  <div class="review-tools">
+    <div class="seg" role="tablist" aria-label="Artboards">
+      <button type="button" data-view="all" aria-pressed="true">总览</button>
+      <button type="button" data-view="chat" aria-pressed="false">对话</button>
+      <button type="button" data-view="flow" aria-pressed="false">Flow</button>
+      <button type="button" data-view="design" aria-pressed="false">UI Design</button>
+      <button type="button" data-view="models" aria-pressed="false">模型与设置</button>
+      <button type="button" data-view="spec" aria-pressed="false">设计规范</button>
+    </div>
+    <button type="button" class="ghost-btn" id="theme-toggle">切换暗色</button>
+  </div>
+</div>
+
+<main class="page">
+
+  <!-- ── Artboard 1 · Conversation ──────────────────────────────── -->
+  <section class="board" data-board="chat">
+    <div class="board-head">
+      <h2>01 · 工作台与对话</h2>
+      <p>左栏 232px · 正文 720px 单列 · 工具与子代理按行收敛，不再堆叠卡片</p>
+    </div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <button class="tb-btn" aria-label="折叠侧栏">
+          <svg class="icon" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg>
+        </button>
+        <div class="tb-crumb"><b>counter</b><i>/</i><span>重构设置页与侧栏</span></div>
+        <div class="tb-spacer"></div>
+        <span class="status-chip"><i class="dot ok"></i>本地</span>
+        <button class="tb-btn" aria-label="Flow"><svg class="icon" viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="8" r="1.6"/><circle cx="4" cy="12" r="1.6"/><path d="M5.5 4.6 10.5 7.4M5.5 11.4l5-2.8"/></svg></button>
+        <button class="tb-btn" aria-label="Design"><svg class="icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.8"/><path d="M2.5 6.5h11"/></svg></button>
+      </div>
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <span class="brand-mark">C</span>
+            <span class="brand-name">Counter</span>
+          </div>
+          <div class="new-session"><span>新会话</span><span class="mono">⌘N</span></div>
+          <div class="side-label">今天</div>
+          <div class="session active">重构设置页与侧栏</div>
+          <div class="session">书架首页设计评审</div>
+          <div class="side-label">昨天</div>
+          <div class="session">并行委派与合并</div>
+          <div class="session">Atlas 代码脉络</div>
+          <div class="side-label">更早</div>
+          <div class="session">接入 CLI 模型源</div>
+          <div class="session">Flow v3 分工调整</div>
+          <div class="side-spacer"></div>
+          <div class="quota">
+            <div class="quota-row">
+              <span class="name">OpenAI</span><span class="val">76%</span>
+              <span class="track"><span class="fill" style="width:76%"></span></span>
+            </div>
+            <div class="quota-row">
+              <span class="name">Anthropic</span><span class="val">38 / 50</span>
+              <span class="track"><span class="fill warn" style="width:24%"></span></span>
+            </div>
+          </div>
+          <div class="side-foot">
+            <span>4 个模型源</span>
+            <svg class="icon" viewBox="0 0 16 16" aria-label="设置"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
+          </div>
+        </aside>
+        <section class="main-pane">
+          <div class="chat-top">
+            <div class="chat-top-title">
+              <h1>重构设置页与侧栏</h1>
+              <span class="meta">3 轮</span>
+            </div>
+            <div class="chat-top-right">
+              <span class="chip"><i class="dot ok"></i>OpenAI · gpt-5</span>
+              <span class="chip">上下文
+                <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="24"/></svg>
+              </span>
+            </div>
+          </div>
+          <div class="chat-scroll">
+            <div class="thread">
+              <div class="msg-user">
+                <div class="bubble">把设置里的版本更新和个性化去掉，侧栏也克制一点；替换前先给我一版设计稿。</div>
+              </div>
+              <div class="msg-assistant">
+                <div class="msg-meta">
+                  <span class="role-label">Main</span>
+                  <span class="badge outline">编排</span>
+                </div>
+                <button class="reason" type="button">
+                  <span class="dot ok"></span>已思考 8s
+                  <svg class="icon chev" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg>
+                </button>
+                <p class="assistant-text">已确认三点：设置仅保留模型、外观与交互；列表统一用细分隔线；Timeline 本轮不动。正在并行核对现有实现与设计约束。</p>
+                <div class="tool-group">
+                  <div class="tool-group-head">
+                    <span><i class="dot ok" style="margin-right:6px"></i>3 个只读查询 <span style="color:var(--faint)">· 并行</span></span>
+                    <span class="mono" style="font-size:10px;color:var(--faint)">412ms</span>
+                  </div>
+                  <div class="tool-row"><i class="dot ok"></i><span class="tname">atlas_query</span><span class="targ">search · SettingsRoot</span><span class="dur">96ms</span></div>
+                  <div class="tool-row"><i class="dot ok"></i><span class="tname">atlas_query</span><span class="targ">symbol_find · ui-theme</span><span class="dur">118ms</span></div>
+                  <div class="tool-row"><i class="dot ok"></i><span class="tname">atlas_query</span><span class="targ">read_range · ModelsSection.tsx</span><span class="dur">198ms</span></div>
+                </div>
+                <div class="delegation">
+                  <div class="delegation-head">
+                    <div class="delegation-main">
+                      <i class="dot run"></i><b>Developer</b><span>重构设置页与 Flow 面板</span>
+                    </div>
+                    <div class="delegation-right">
+                      <span class="badge accent mono">运行中 · 1m 42s</span>
+                      <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="21"/></svg>
+                    </div>
+                  </div>
+                  <div class="delegation-progress"><i></i></div>
+                </div>
+                <div class="delegation">
+                  <div class="delegation-head">
+                    <div class="delegation-main">
+                      <i class="dot ok"></i><b>UI Designer</b><span>极简设置页视觉稿</span>
+                    </div>
+                    <div class="delegation-right">
+                      <span class="badge success mono">已完成 · 2m 08s</span>
+                      <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="29"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <p class="assistant-text">已生成 v2 设计稿，并开始替换基础组件。变更集中在 <span class="mono" style="font-size:11.5px">SettingsRoot</span> 与侧栏结构。</p>
+                <div class="files">
+                  <span class="file-chip">packages/client/ui-settings-general</span>
+                  <span class="file-chip">packages/client/ui-settings-models</span>
+                  <span class="file-chip">packages/client/counter-ui</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <div class="composer-input">继续输入，或按 / 调用命令…</div>
+              <div class="composer-bar">
+                <button class="tb-btn" aria-label="添加附件"><svg class="icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+                <span class="chip">OpenAI · gpt-5</span>
+                <span class="spacer"></span>
+                <span class="mono" style="font-size:10px;color:var(--faint)">34%</span>
+                <button class="send-btn" aria-label="发送"><svg class="icon" viewBox="0 0 16 16" style="width:13px;height:13px"><path d="M8 12V4M4.5 7.5 8 4l3.5 3.5"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Artboard 2 · Flow ─────────────────────────────────────── -->
+  <section class="board" data-board="flow">
+    <div class="board-head">
+      <h2>02 · Flow 面板</h2>
+      <p>平面列表 + 就地展开配置；移除卡片嵌套与底部触发条；分层：主对话 / 职能 / 基础工具</p>
+    </div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="tb-crumb"><b>counter</b><i>/</i><span>重构设置页与侧栏</span></div>
+        <div class="tb-spacer"></div>
+        <span class="status-chip"><i class="dot ok"></i>本地</span>
+      </div>
+      <div class="flow-layout">
+        <aside class="rail">
+          <button class="tb-btn" aria-label="新会话"><svg class="icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+          <button class="tb-btn" aria-label="会话"><svg class="icon" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg></button>
+          <div class="rail-bottom">
+            <svg class="ring rail-ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="24"/></svg>
+            <svg class="ring rail-ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="31"/></svg>
+            <button class="tb-btn" aria-label="设置"><svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.1"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg></button>
+          </div>
+        </aside>
+        <div class="flow-backdrop" aria-hidden="true">
+          <div class="ghost-bubble"></div>
+          <div class="ghost-line" style="width:88%"></div>
+          <div class="ghost-line" style="width:72%"></div>
+          <div class="ghost-card" style="margin-top:24px"></div>
+          <div class="ghost-card"></div>
+          <div class="ghost-line" style="width:64%;margin-top:22px"></div>
+          <div class="ghost-line" style="width:78%"></div>
+        </div>
+        <aside class="flow-panel">
+          <div class="panel-head">
+            <h2>Flow</h2>
+            <div class="right">
+              <span class="badge outline mono">v4</span>
+              <button class="tb-btn" aria-label="历史版本"><svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.2 1.3"/></svg></button>
+              <button class="tb-btn" aria-label="关闭"><svg class="icon" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="flow-section-label"><span>主对话</span><span class="mono" style="letter-spacing:0">固定</span></div>
+            <div class="role-row" style="border-top:0">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>Main</b><code>main</code></div>
+                <div class="role-sub">对齐目标、拆解任务并协调各职能</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">OpenAI · gpt-5</span>
+                <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="24"/></svg>
+              </div>
+            </div>
+            <div class="role-row active" style="border-top:0">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>Developer</b><code>developer</code></div>
+                <div class="role-sub">实现、调试、修复与测试</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">Anthropic · sonnet</span>
+                <svg class="icon" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+              </div>
+            </div>
+            <div class="config-panel">
+              <div class="field">
+                <label>模型 <span>Anthropic · claude-sonnet</span></label>
+                <div class="input"><span>Anthropic · claude-sonnet</span><svg class="icon chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+              </div>
+              <div class="field">
+                <label>上下文窗口 <span>自动</span></label>
+                <div class="segmented">
+                  <button>200k</button><button>300k</button><button>400k</button><button>500k</button><button class="on">max</button>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label>压缩阈值</label>
+                  <div class="input"><span class="mono" style="font-size:11px">80%</span><span class="ph">—</span></div>
+                </div>
+                <div class="field">
+                  <label>思考程度</label>
+                  <div class="input"><span>high</span><svg class="icon chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+                </div>
+              </div>
+              <div class="saved-line">
+                <span class="ok"><svg class="icon" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m3.5 8.5 3 3 6-7"/></svg>已自动保存</span>
+                <span>仅影响下一次执行</span>
+              </div>
+            </div>
+            <div class="role-row">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>UI Designer</b><code>ui-designer</code></div>
+                <div class="role-sub">风格、页面、交互与批注迭代</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">OpenAI · gpt-5</span>
+                <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="29"/></svg>
+              </div>
+            </div>
+            <div class="role-row">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>Git</b><code>git</code></div>
+                <div class="role-sub">差异分析与版本操作</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">CLI · codex</span>
+              </div>
+            </div>
+            <div class="role-row">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>Research</b><code>research</code></div>
+                <div class="role-sub">方案比较与来源核查</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">OpenAI · gpt-5-mini</span>
+              </div>
+            </div>
+            <div class="flow-section-label"><span>基础工具</span><span class="mono" style="letter-spacing:0">常驻</span></div>
+            <div class="role-row">
+              <div>
+                <div class="role-id"><i class="dot ok"></i><b>Atlas</b><code>atlas</code></div>
+                <div class="role-sub">只读代码与项目事实检索</div>
+              </div>
+              <div class="role-right">
+                <span class="mono">OpenAI · gpt-5-mini</span>
+                <svg class="ring" viewBox="0 0 16 16"><circle class="bg" cx="8" cy="8" r="5.8"/><circle class="fg" cx="8" cy="8" r="5.8" stroke-dasharray="36.4" stroke-dashoffset="33"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="flow-foot-note">结构只读。新增或调整分工，直接在对话中说明。</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Artboard 3 · UI Design ────────────────────────────────── -->
+  <section class="board" data-board="design">
+    <div class="board-head">
+      <h2>03 · UI Design 工作台</h2>
+      <p>画布为主角；工具栏、批注胶囊与检查器均降为细线与低对比；保留编号批注与版本对比</p>
+    </div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="tb-crumb"><b>counter</b><i>/</i><span>书架首页设计评审</span></div>
+        <div class="tb-spacer"></div>
+        <span class="status-chip"><i class="dot ok"></i>沙箱预览</span>
+      </div>
+      <div class="design-body" style="grid-template-columns:1fr">
+        <div class="design-toolbar" style="padding:0 16px">
+          <div class="left">
+            <span class="design-title">书架首页</span>
+            <span class="badge outline mono">v3</span>
+            <span class="badge accent">草稿</span>
+          </div>
+          <div class="center">
+            <div class="segmented"><button class="on">桌面</button><button>平板</button><button>手机</button></div>
+            <div class="segmented"><button class="on">预览</button><button>批注</button></div>
+          </div>
+          <div class="right">
+            <button class="btn sm">对比 v2</button>
+            <button class="btn sm ink">定稿</button>
+          </div>
+        </div>
+        <div class="design-body">
+          <aside class="design-list">
+            <div class="side-label" style="padding:2px 8px 6px">页面</div>
+            <div class="design-item active">
+              <div class="top"><b>书架首页</b><span class="badge outline mono">v3</span></div>
+              <div class="sub"><i class="dot ok"></i>可预览 · 2 条批注</div>
+            </div>
+            <div class="design-item">
+              <div class="top"><b>书籍详情</b><span class="badge outline mono">v1</span></div>
+              <div class="sub"><i class="dot ok"></i>已定稿</div>
+            </div>
+            <div class="design-item">
+              <div class="top"><b>空书架</b><span class="badge outline mono">v2</span></div>
+              <div class="sub"><i class="dot warn"></i>待确认</div>
+            </div>
+            <div class="side-label" style="padding:14px 8px 6px">动效</div>
+            <div class="design-item">
+              <div class="top"><b>卡片悬停与入场</b><span class="badge outline mono">v1</span></div>
+              <div class="sub"><i class="dot ok"></i>可预览</div>
+            </div>
+          </aside>
+          <div class="design-canvas">
+            <div class="preview-frame">
+              <div class="preview-page">
+                <div class="preview-nav">
+                  <span class="preview-logo">Shelf</span>
+                  <div class="preview-links"><span>发现</span><span>在读</span><span>书架</span><span>我的</span></div>
+                </div>
+                <div class="preview-hero">
+                  <div>
+                    <h3>把读过的书，<br/>留下来。</h3>
+                  </div>
+                  <div>
+                    <p>一个安静的阅读清单，记录想读、在读与读完的每一本书。</p>
+                    <div class="preview-search" style="margin-top:14px"><span>搜索书名或作者</span><span>⌘K</span></div>
+                  </div>
+                </div>
+                <div class="preview-grid">
+                  <div class="book-card"><div class="book-cover a"></div><b>置身事内</b><span>兰小欢</span></div>
+                  <div class="book-card"><div class="book-cover b"></div><b>人类简史</b><span>尤瓦尔·赫拉利</span></div>
+                  <div class="book-card"><div class="book-cover c"></div><b>设计中的设计</b><span>原研哉</span></div>
+                </div>
+              </div>
+              <span class="pin p1">1</span>
+              <span class="pin p2">2</span>
+            </div>
+            <div class="annot-dock">
+              <span class="count">2 条批注</span>
+              <span class="note">标题缩小一档；搜索框去掉圆角。</span>
+              <button class="btn sm">丢弃</button>
+              <button class="btn sm ink">发送</button>
+            </div>
+          </div>
+          <aside class="design-inspector">
+            <div>
+              <div class="inspector-label">版本</div>
+              <div class="version-row"><div><b>v3</b><p>收紧标题与留白，楷体占位移除</p></div><span class="badge accent">当前</span></div>
+              <div class="version-row"><div><b>v2</b><p>加入空状态与搜索入口</p></div></div>
+              <div class="version-row"><div><b>v1</b><p>初始方向</p></div></div>
+            </div>
+            <div>
+              <div class="inspector-label">约束</div>
+              <div class="constraint"><i></i><span>主色仅用于操作与状态</span></div>
+              <div class="constraint"><i></i><span>卡片圆角 6px，边框 1px</span></div>
+              <div class="constraint"><i></i><span>移动端保持单列，搜索常驻</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Artboard 4 · Models & Settings ────────────────────────── -->
+  <section class="board" data-board="models">
+    <div class="board-head">
+      <h2>04 · 模型与设置</h2>
+      <p>模型源为列表 + 行内表单；设置仅保留必要分组；移除“版本与更新”和“个性化推荐”</p>
+    </div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="tb-crumb"><b>Counter</b><i>/</i><span>设置</span></div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn" aria-label="关闭"><svg class="icon" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <div class="settings-split">
+        <div class="settings-shell">
+          <aside class="settings-nav">
+            <div class="nav-title">设置</div>
+            <div class="nav-row active">模型</div>
+            <div class="nav-row">通用</div>
+            <div class="nav-row">快捷键</div>
+            <div class="nav-row">插件</div>
+          </aside>
+          <section class="settings-content">
+            <div class="content-head">
+              <h3>模型</h3>
+              <button class="btn sm ink">添加来源</button>
+            </div>
+            <div class="source-row">
+              <div class="source-main"><span class="badge outline">API</span><b>OpenAI</b><span class="route">api.openai.com · 4 个模型</span></div>
+              <div class="source-right"><i class="dot ok"></i><span>额度 76%</span><span class="mono">···</span></div>
+            </div>
+            <div class="source-row">
+              <div class="source-main"><span class="badge outline">CLI</span><b>Codex</b><span class="route mono">/usr/local/bin/codex · 2 个模型</span></div>
+              <div class="source-right"><i class="dot warn"></i><span>额度不可用</span><span class="mono">···</span></div>
+            </div>
+            <div class="source-row">
+              <div class="source-main"><span class="badge outline">API</span><b>Anthropic</b><span class="route">api.anthropic.com · 3 个模型</span></div>
+              <div class="source-right"><i class="dot ok"></i><span>默认路由</span><span class="mono">···</span></div>
+            </div>
+            <div class="new-source">
+              <div class="tabs"><button class="on">API</button><button>CLI</button></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>服务商</label>
+                  <div class="input"><span>OpenAI 兼容</span><svg class="icon chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+                </div>
+                <div class="field">
+                  <label>名称</label>
+                  <div class="input"><span class="ph">显示名称</span></div>
+                </div>
+                <div class="field full">
+                  <label>Base URL</label>
+                  <div class="input"><span class="mono" style="font-size:11px;color:var(--faint)">https://api.example.com/v1</span></div>
+                </div>
+                <div class="field full">
+                  <label>API Key</label>
+                  <div class="input"><span class="ph">sk-…</span></div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn sm">测试连接</button>
+                <button class="btn sm ink">保存</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="settings-content" style="padding:24px 28px">
+          <h3 class="settings-pane-title">通用</h3>
+          <div class="saved-setting">
+            <div class="label"><b>外观</b></div>
+            <div class="segmented"><button>浅色</button><button class="on">跟随系统</button><button>深色</button></div>
+          </div>
+          <div class="saved-setting">
+            <div class="label"><b>语言</b></div>
+            <div class="input" style="width:132px"><span>简体中文</span><svg class="icon chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+          </div>
+          <div class="saved-setting">
+            <div class="label"><b>Enter 发送</b></div>
+            <div class="segmented"><button class="on">开</button><button>关</button></div>
+          </div>
+          <div class="saved-setting">
+            <div class="label"><b>链接打开方式</b></div>
+            <div class="input" style="width:132px"><span>侧栏</span><svg class="icon chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+          </div>
+          <div class="saved-setting">
+            <div class="label"><b>开发者工具</b></div>
+            <div class="segmented"><button>开</button><button class="on">关</button></div>
+          </div>
+          <div class="callout">
+            <b>本版移除</b>
+            <span class="removed">版本与更新</span>
+            <span class="removed">个性化推荐</span>
+            <span>不保留说明文案；关于与版本号只在应用菜单中呈现。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Spec sheet ────────────────────────────────────────────── -->
+  <section class="board" data-board="spec">
+    <div class="board-head">
+      <h2>05 · 设计规范摘要</h2>
+      <p>Quiet Instrument · 暖纸、墨色、细线、单一强调色</p>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h3>色彩</h3>
+        <div class="swatches">
+          <div class="swatch"><i style="background:#F5F3EE"></i><span>Canvas<code>#F5F3EE</code></span></div>
+          <div class="swatch"><i style="background:#FBFAF7"></i><span>Surface<code>#FBFAF7</code></span></div>
+          <div class="swatch"><i style="background:#191816"></i><span>Ink<code>#191816</code></span></div>
+          <div class="swatch"><i style="background:#6C6860"></i><span>Muted<code>#6C6860</code></span></div>
+          <div class="swatch"><i style="background:#A64B2A"></i><span>Oxide<code>#A64B2A</code></span></div>
+          <div class="swatch"><i style="background:#3D7A5B"></i><span>Success<code>#3D7A5B</code></span></div>
+          <div class="swatch"><i style="background:#111110"></i><span>Dark canvas<code>#111110</code></span></div>
+          <div class="swatch"><i style="background:#D88B69"></i><span>Dark accent<code>#D88B69</code></span></div>
+        </div>
+      </div>
+      <div class="spec-card">
+        <h3>字体</h3>
+        <div class="type-specimen">
+          <div class="t1">设置与模型</div>
+          <div class="t2">正文 13px / 1.6，中文 1.55</div>
+          <div class="t3">辅助 11.5px · 仅保留必要信息</div>
+          <div class="t4">1m 42s · 76% · atlas_query</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">界面字重只用 400 / 500 / 550；数字与路径使用等宽字体与 tabular-nums。</div>
+      </div>
+      <div class="spec-card">
+        <h3>动效</h3>
+        <div style="display:grid;gap:10px">
+          <div><div class="motion-row"><span>悬停 / 按压</span><b>90ms</b></div><div class="motion-bar"><i style="width:22%"></i></div></div>
+          <div><div class="motion-row"><span>状态切换</span><b>160ms</b></div><div class="motion-bar"><i style="width:40%"></i></div></div>
+          <div><div class="motion-row"><span>面板 / 手风琴</span><b>200ms</b></div><div class="motion-bar"><i style="width:50%"></i></div></div>
+          <div><div class="motion-row"><span>流式光标</span><b>1.6s</b></div><div class="motion-bar"><i style="width:100%"></i></div></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">缓动 cubic-bezier(0.2, 0, 0, 1)；只位移 2–4px 与透明度；尊重减少动效。</div>
+      </div>
+      <div class="spec-card">
+        <h3>文案</h3>
+        <div class="copy-diff">
+          <div><span class="before">查看角色分工，配置 AI 数据源、上下文窗口与思考等级。</span><span class="after">配置模型、窗口与思考程度</span></div>
+          <div><span class="before">现有模型源配置</span><span class="after">模型</span></div>
+          <div><span class="before">版本与更新</span><span class="after">已移除</span></div>
+          <div><span class="before">个性化推荐</span><span class="after">已移除</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">标题不复述内容；按钮只写动作；说明只在可操作或会出错时出现。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const body = document.body
+  const themeToggle = document.getElementById('theme-toggle')
+  themeToggle.addEventListener('click', () => {
+    const dark = body.dataset.theme === 'dark'
+    body.dataset.theme = dark ? 'light' : 'dark'
+    themeToggle.textContent = dark ? '切换暗色' : '切换亮色'
+  })
+  const boards = [...document.querySelectorAll('[data-board]')]
+  const tabs = [...document.querySelectorAll('[data-view]')]
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.view
+      tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)))
+      boards.forEach((board) => {
+        board.hidden = view !== 'all' && board.dataset.board !== view
+      })
+    })
+  })
+</script>
+</body>
+</html>

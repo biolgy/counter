@@ -1,0 +1,18 @@
+diff --git a/cart.js b/cart.js
+index bb1d781..e6b56bb 100644
+--- a/cart.js
++++ b/cart.js
+@@ -1,5 +1,5 @@
+ import {price} from './price.js'
+ let n = 1
+ function show(){document.querySelector('#count').textContent=n; document.querySelector('#total').textContent=price(n)+' 元'}
+-document.querySelector('#minus').onclick=()=>{n--;show()}
++document.querySelector('#minus').onclick=()=>{if(n>1)n--;show()}
+ document.querySelector('#plus').onclick=()=>{n++;show()}
+diff --git a/checkout.js b/checkout.js
+index 0f42fea..d7d64f7 100644
+--- a/checkout.js
++++ b/checkout.js
+@@ -1 +1 @@
+-export function checkout(n){return n*12}
++export function checkout(n){if(!Number.isInteger(n)||n<1)throw new Error('至少购买 1 个');return n*12}

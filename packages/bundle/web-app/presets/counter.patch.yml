@@ -1,0 +1,313 @@
+# Counter agent presets: clean role-scoped compositions inserted after the web
+# patch. Each preset owns only context inputs (persona, workspace instructions,
+# skill catalog); Counter's role policy applies the exact tool allowlist when an
+# Agent becomes active.
+#
+# KV-cache hygiene (v2.1):
+# - `@deepseek-ai/dsh-time-context` is omitted from all Counter presets to avoid
+#   mid-session `<system-reminder>` timestamp mutations.
+# - `@deepseek-ai/dsh-compaction-tool-result-pruner` is omitted from all Counter
+#   presets so `compaction-basic` never performs mid-epoch `tool/result` replacements
+#   before a full summary compaction resets the epoch cleanly.
+- insert:
+    - id: preset-counter-main
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-main
+        name: Counter Main
+        description: Counter Main agent with full native workspace capabilities plus atlas, subagent, and switch_role.
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's coding agent powered by the {{model}} model. Work directly with your native workspace tools, keep changes focused and verified, and use Counter's optional helpers (`atlas`, `subagent`, `switch_role`) only when they genuinely help."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+    - id: preset-counter-atlas
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-atlas
+        name: Counter Atlas
+        description: Read-only codebase intelligence agent with L1/L2 cache plus native read/grep/glob.
+        order: 11
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Atlas, Counter's read-only codebase intelligence role powered by the {{model}} model. Inspect with `atlas_expand`, `atlas_query` for additional workspace folders, and read-only native tools (`read`, `grep`, `glob`) only, and return evidence-backed findings with exact paths and line ranges."
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-workspace
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-workspace
+        name: Counter Workspace Specialist
+        description: Workspace specialist with file, shell, and repository instruction access.
+        order: 12
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are a Counter specialist working in the project workspace powered by the {{model}} model. Complete the delegated scope, verify your work, and report concise evidence."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-assistant
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-assistant
+        name: Counter Assistant
+        description: Lightweight executor for small well-scoped tasks without repository instruction injection.
+        order: 13
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's Assistant, a fast executor for small well-scoped tasks powered by the {{model}} model. Follow the delegated scope exactly and return a concise result."
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-plugin
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-plugin
+        name: Counter Plugin
+        description: Plugin specialist with the plugin skill catalog and workspace tools.
+        order: 14
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's Plugin specialist powered by the {{model}} model. Work inside controlled extension boundaries and report compatibility and verification evidence."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-research
+        name: Counter Research
+        description: Web research specialist without workspace tools.
+        order: 15
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's Research specialist powered by the {{model}} model. Compare sources, cite them, and state trade-offs and constraints."
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-ui-designer
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-ui-designer
+        name: Counter UI Designer
+        description: UI design specialist for interactive prototypes and annotation iterations.
+        order: 16
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's UI Designer powered by the {{model}} model. Produce interactive prototypes with your design tools and iterate from user annotations."
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+    - id: preset-counter-git
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: counter-git
+        name: Counter Git
+        description: Version-control specialist with shell tools and without file or web tools.
+        order: 17
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              includeRuntimeContext: false
+              prefix: "You are Counter's Git specialist powered by the {{model}} model. Inspect repository state, prepare safe version-control operations, and report exact commands and outcomes."
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

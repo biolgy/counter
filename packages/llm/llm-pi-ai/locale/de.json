@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Anpassung des Pi-AI-Modells",
+    "description": "Leitet Modellanfragen von Counter über pi-ai-Anbieter und eigene Gateways."
+  }
+}

@@ -1,0 +1,114 @@
+name: Counter desktop beta
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: counter-beta-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./apps/desktop/package.json').version")
+          if [[ "$GITHUB_RUN_NUMBER" != 1 ]]; then
+            [[ "$version" == *-* ]] || version="$version-test"
+            version="$version.$(git show -s --format=%cs HEAD | tr -d -).$GITHUB_RUN_NUMBER"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: win-x64
+            ext: exe
+          - runner: macos-15
+            target: mac-arm64
+            ext: dmg
+          - runner: macos-15-intel
+            target: mac-x64
+            ext: dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - run: npm install -g pnpm@11.28.5
+      - run: pnpm install --frozen-lockfile
+      - name: Build installer and smoke-test bundled runtime
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: pnpm --dir apps/desktop exec tsx scripts/package-target.ts ${{ matrix.target }} --unsigned --build-version "$VERSION"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: apps/desktop/.desktop-build/targets/${{ matrix.target }}/counter-unsigned-artifacts/counter-*-unsigned.${{ matrix.ext }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: [version, package]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: installers
+      - name: Verify complete set and publish beta
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          for target in win-x64-unsigned.exe mac-arm64-unsigned.dmg mac-x64-unsigned.dmg; do
+            test -s "counter-$VERSION-$target"
+          done
+          sha256sum *.exe *.dmg > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          | Platform | Installer |
+          | --- | --- |
+          | Windows x64 | Run the win-x64 EXE |
+          | macOS Apple Silicon | Open the mac-arm64 DMG and drag Counter into Applications |
+          | macOS Intel | Open the mac-x64 DMG and drag Counter into Applications |
+
+          Beta builds have no publisher signature or Apple notarization. Check SHA256SUMS.txt before installation. Windows or macOS may show a security warning.
+
+          Windows 请选择 x64 EXE。Mac 请按芯片选择 arm64 或 x64 DMG，将 Counter 拖入「应用程序」。本测试版未经发行商签名或 Apple 公证，安装前请核对 SHA256SUMS.txt。
+          EOF
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --prerelease \
+            --title "Counter $VERSION · Beta" --notes-file "$RUNNER_TEMP/notes.md" \
+            *.exe *.dmg SHA256SUMS.txt

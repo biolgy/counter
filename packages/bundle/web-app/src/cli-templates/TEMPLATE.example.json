@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "example-custom-cli",
+  "name": "Example Custom CLI",
+  "binary": "my-cli",
+  "versionArgs": [
+    "--version"
+  ],
+  "launchArgs": ["acp"],
+  "sandboxArgs": {
+    "workspace-write": [],
+    "read-only": []
+  },
+  "protocol": "acp-stdio",
+  "verified": false,
+  "capabilities": {
+    "usageSupported": true,
+    "nativeTools": true,
+    "httpMcp": true,
+    "systemPromptAppend": true,
+    "images": false
+  },
+  "discovery": {
+    "models": {
+      "mode": "subcommand",
+      "args": [
+        "catalog",
+        "--json"
+      ],
+      "format": "json",
+      "mapping": {
+        "itemsPath": "payload.engines",
+        "id": "slug",
+        "label": "display",
+        "contextWindow": "limits.context",
+        "efforts": "levels",
+        "effortId": "key"
+      }
+    },
+    "usage": {
+      "mode": "subcommand",
+      "args": [
+        "account",
+        "--json"
+      ],
+      "format": "json",
+      "mapping": {
+        "mode": "windows",
+        "itemsPath": "payload.quotas",
+        "group": "pool",
+        "label": "period",
+        "usedPercent": "consumed",
+        "percentScale": "fraction",
+        "resetAt": "renewAt",
+        "remaining": "credits",
+        "total": "capacity",
+        "unit": "currency"
+      }
+    },
+    "commands": {
+      "defaults": [
+        { "name": "compact", "description": "Compact conversation history" }
+      ]
+    }
+  },
+  "operations": {
+    "jobDelivery": { "mode": "deferred" },
+    "fork": {
+      "mode": "acp-native",
+      "rpcMethod": "session/fork",
+      "sessionIdParam": "sessionId",
+      "sessionIdPath": "sessionId"
+    },
+    "rewind": {
+      "mode": "truncate-replay"
+    },
+    "compact": {
+      "mode": "slash-command",
+      "command": "/compact"
+    },
+    "setModel": {
+      "mode": "rpc-method",
+      "rpcMethod": "session/set_model"
+    },
+    "setEffort": {
+      "mode": "route-state"
+    }
+  },
+  "mcp": {
+    "mode": "acp-capability",
+    "catalogScope": "role"
+  }
+}

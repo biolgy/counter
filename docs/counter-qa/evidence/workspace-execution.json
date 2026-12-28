@@ -1,0 +1,108 @@
+[
+  {
+    "label": "he6",
+    "model": "gemini-helium-medium",
+    "elapsedMs": 32580,
+    "turns": [
+      0
+    ],
+    "ends": [
+      32580
+    ],
+    "notices": [],
+    "firstToolMs": 10648,
+    "failed": 0,
+    "names": {
+      "read_file": 7,
+      "run_command": 4,
+      "workspace_read": 2,
+      "timeline_read": 1,
+      "edit_file": 1,
+      "project_apply_change": 1
+    },
+    "mcp": [
+      [
+        "workspace_read",
+        13
+      ],
+      [
+        "timeline_read",
+        7
+      ],
+      [
+        "workspace_read",
+        9
+      ],
+      [
+        "run_command",
+        53
+      ],
+      [
+        "project_apply_change",
+        5
+      ],
+      [
+        "run_command",
+        72
+      ],
+      [
+        "run_command",
+        35
+      ]
+    ],
+    "usageWithCache": 116215
+  },
+  {
+    "label": "he7",
+    "model": "gemini-helium-medium",
+    "elapsedMs": 32472,
+    "turns": [
+      0
+    ],
+    "ends": [
+      32472
+    ],
+    "notices": [],
+    "firstToolMs": 11427,
+    "failed": 0,
+    "names": {
+      "read_file": 7,
+      "run_command": 4,
+      "workspace_read": 2,
+      "timeline_read": 1,
+      "edit_file": 1,
+      "project_apply_change": 1
+    },
+    "mcp": [
+      [
+        "workspace_read",
+        9
+      ],
+      [
+        "timeline_read",
+        6
+      ],
+      [
+        "workspace_read",
+        8
+      ],
+      [
+        "run_command",
+        55
+      ],
+      [
+        "project_apply_change",
+        3
+      ],
+      [
+        "run_command",
+        70
+      ],
+      [
+        "run_command",
+        35
+      ]
+    ],
+    "usageWithCache": 116086
+  }
+]
