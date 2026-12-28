@@ -125,11 +125,13 @@ export function repositoryClientBuildEnvironment(
   delete inherited.DSH_CLIENT_GIT_DIRTY
   delete inherited.DSH_CLIENT_VERSION
   const dirty = repositoryGitDirty(root)
+  const desktop = environment['DSH_DESKTOP_BUILD_VERSION']
+  const tagged = desktop !== undefined && environment['COUNTER_RELEASE_TAG'] === `v${desktop}`
   return {
     ...inherited,
     DSH_CLIENT_COMMIT_HASH: repositoryCommitHash(root, environment),
     ...(dirty === true ? { DSH_CLIENT_GIT_DIRTY: 'true' } : {}),
-    DSH_CLIENT_VERSION: repositoryVersion(root),
+    DSH_CLIENT_VERSION: tagged ? desktop : repositoryVersion(root),
   }
 }
 

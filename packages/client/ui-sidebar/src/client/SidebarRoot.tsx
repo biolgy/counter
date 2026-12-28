@@ -52,7 +52,7 @@ function localBuildVersion(): string | undefined {
 function shortBuildVersion(): string | undefined {
   const version = process.env.DSH_CLIENT_VERSION
   if (version === undefined || version === '') return undefined
-  return version.split('-')[0]
+  return version.includes('-beta.') ? version : version.split('-')[0]
 }
 
 type PanelRowProps =

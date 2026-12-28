@@ -61,7 +61,8 @@ export function installUpdates(assertOwner: (event: IpcMainInvokeEvent) => unkno
     } catch { /* First run or malformed preferences. */ }
   })()
   const save = async () => {
-    await writeFile(pref + '.tmp', JSON.stringify({ automatic: state.automatic, channel: state.channel, checked: state.checked }))
+    await writeFile(pref + '.tmp', JSON.stringify({ automatic: state.automatic, channel: state.channel,
+      checked: candidate ? 0 : state.checked }))
     await rename(pref + '.tmp', pref)
   }
   async function check(): Promise<void> {
@@ -77,8 +78,15 @@ export function installUpdates(assertOwner: (event: IpcMainInvokeEvent) => unkno
     state.phase = candidate ? 'available' : 'idle'
     await save()
     if (candidate && (await readdir(dir)).includes(candidate.name)) {
-      await verifyFile(join(dir, candidate.name), candidate, await expectedHash(candidate))
-      state.phase = 'ready'
+      const path = join(dir, candidate.name)
+      const hash = await expectedHash(candidate)
+      try {
+        await verifyFile(path, candidate, hash)
+        state.phase = 'ready'
+      } catch {
+        // A damaged cache entry should never trap the user in a failing check loop.
+        await rm(path, { force: true })
+      }
     }
   }
   async function download(next: Candidate): Promise<void> {

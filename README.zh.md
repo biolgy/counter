@@ -4,17 +4,30 @@
 
 **让昂贵的模型做值得昂贵的事。**
 
-把编程 CLI 和模型 API 接到同一个桌面工作区，跨对话、跨仓库继续开发。
+Counter 是一款面向 macOS 和 Windows 的开源 AI 编程桌面应用。把编程 CLI 和模型 API 接到同一个工作区，跨对话、跨仓库继续开发。
 
-[English](README.md) · **简体中文** · [下载安装](https://github.com/biolgy/counter/releases) · [从源码启动](#从源码启动) · [使用指南](docs/user/index.zh.md)
+[English](README.md) · **简体中文** · [下载安装](https://github.com/biolgy/counter/releases) · [快速上手](#快速上手) · [从源码启动](#从源码启动) · [使用指南](docs/user/index.zh.md)
 
 </div>
 
+你有一个编程 CLI 的订阅，也有便宜的 API。想让一个模型定方案，另一个模型写代码，往往得换窗口、复制文件路径，再解释一遍刚才为什么这么决定。
+
+**在 Counter 里，一条主对话就能走完整个开发过程。** 你决定有哪些模型可用，AI 根据任务选择直接执行、切换角色或并行探索。下一次打开项目，之前确认的决定还在。
+
 ![Counter 桌面工作区，包含主仓库、可写插件库和只读参考库](docs/images/counter.png)
 
-找一个按钮的实现，值得让最贵的模型读遍仓库吗？
+## 多模型协作，为什么从一条主对话开始？
 
-在 Counter 里，你可以让便宜的模型先找代码，让擅长推理的模型做架构取舍，再让熟悉前端的模型出设计稿。**你只管说要做什么，AI 根据任务决定何时换角色、分头探索，或把工作交给另一个模型。** 全程留在同一个窗口。
+同时派出五个智能体可以缩短等待时间。代价是五份任务背景、可能重复的搜索，以及主模型读报告和整合结果的开销。连续的规划、设计和实现尤其适合由同一条主线分阶段推进。
+
+```mermaid
+flowchart LR
+    A["方案 · High"] -->|Switch| B["设计 · Medium"]
+    B -->|Switch| C["实现 · Helium"]
+    C -->|Switch| D["审查 · High"]
+```
+
+遇到已经定位的小改动，直接完成往往更快。只有真正需要独立上下文或并行探索时，才值得额外开一个会话。图中是可配置的分工示例，具体调用由模型决定。
 
 ## Flow · 你定分工，AI 自己交接
 
@@ -34,6 +47,19 @@
 
 同一来源、同一模型只换角色或推理档位时，Counter 原地切换，保留可复用的上下文前缀。实际 KV 缓存命中由服务端决定。切换模型或来源时，Counter 自动交接任务，按上下文长度和接入能力决定是否先压缩。CLI 保留自己的运行循环。
 
+### 两条方案都值得试，怎么避免从头调查？
+
+```mermaid
+flowchart LR
+    A["已经读过的代码与讨论"] --> B["Main · 继续实现"]
+    A --> C["Fork · 验证另一条路径"]
+    C -->|结果| B
+```
+
+Fork 是带有 `fork: true` 的子任务。它沿用主模型和推理等级，并在适配器支持时利用原生会话分支。并行写入可通过 Git Worktree 隔离。共享前缀给了服务商复用 KV Cache 的机会，每条分支的新增推理与输出仍会计费。
+
+如果只需要一个独立的代码审查意见，可以向 Subagent 提供变更范围和验收标准，让它按 Reviewer 的模型配置工作。无需让审查者继承整个设计过程。
+
 ## Atlas · 让主模型从正确的几行代码开始
 
 > 侧栏里的额度是从哪里获取、又在哪里显示的？
@@ -43,6 +69,26 @@
 ![切换到 Research 后，主对话列出了额度服务的读取、刷新和路由入口](docs/images/research.png)
 
 这次在 Counter 自己的代码中，调研结果指向 [getSnapshots](packages/bundle/web-app/src/counter-quota-service.ts#L813) 和 [refreshAll](packages/bundle/web-app/src/counter-quota-service.ts#L849)。要改显示方式，可以直接看 [侧栏组件](packages/client/ui-settings-models/src/client/CounterSidebarQuota.tsx#L295)。
+
+```mermaid
+flowchart LR
+    A["主对话提出问题"] --> B["Atlas 独立搜索"]
+    B --> C["返回文件、符号、行号"]
+    C --> D["主模型按需读代码"]
+```
+
+<details>
+<summary>成本分析 · 什么时候值得调用 Atlas 或切换模型？</summary>
+
+假设直接搜索需要主模型处理 S 个搜索 Token，Atlas 返回 I 个索引 Token，两种方式最终都要读相同的目标代码。用 Pₘ 和 Pₐ 表示两个模型的平均单位成本，用 H 表示额外的初始化与交接费用。只有当下面的条件成立，转交检索才更便宜。
+
+**S × (Pₘ − Pₐ) > I × Pₘ + H**
+
+同理，阶段性切换能省下的执行费用要超过压缩、交接和可能的返工费用。已经知道文件和行号时，直接读取就好。Atlas 减少的是主对话承担的检索工作，所有模型合计的 Token 数可能上升。
+
+这是简化的成本模型。真实结果还取决于输入与输出价格、缓存命中、订阅限额和工具重试。Beta 尚无可引用的节省比例。
+
+</details>
 
 ## Timeline · 换个对话，项目不用从头讲
 
@@ -101,6 +147,29 @@ Timeline 把任务、决定和实现记录放在一起。新对话可以接着�
 
 测试版未使用发行商证书签名，也未经过 Apple 公证，系统可能显示安全提醒。安装前请核对同一版本附带的 `SHA256SUMS.txt`。
 
+### 后续更新
+
+在安装版打开 **设置 → 通用 → 版本更新**，选择 Beta 或 Stable。默认自动检查，点击下载后，Counter 会校验发布签名与文件哈希。运行任务结束后再确认安装。Mac 请从「应用程序」启动，ZIP 由更新器使用。系统若阻止替换，请从 Releases 下载完整安装包。旧版没有更新入口时，需要先手动升级一次。
+
+## 快速上手
+
+1. **先导入模型。** 在「设置 → 模型」导入已登录的 CLI 并选择模型，或填写 API 地址和密钥、获取模型并保存。一个来源就能开始。
+2. **创建工作区。** 选择主仓库，添加需要一起读写的目录。把只作参考的文件夹设为只读。
+3. **配置 Flow。** 点击每个角色，在右侧选择来源与模型。先配置 Main，再为 Atlas 选择低成本模型。Developer 和 Research 可以沿用 Main，UI Designer 可以选择擅长视觉的模型。推理等级选项取决于来源。
+4. **在 Main 对话里调整分工。** 例如「保留现有角色，增加 Reviewer，负责检查修改是否违反 Timeline 中的约束。Research 负责调研，Developer 负责落盘。」打开 Flow 检查结果，为新角色绑定已导入的模型。Main 也可以按要求恢复历史分工。
+
+**试一次能核对结果的任务**
+
+> 请定位这个项目里登录失败后显示错误提示的代码。范围不清楚时让 Atlas 帮忙。给我文件、行号和触发条件，先不要改代码。
+
+点击返回的代码位置，检查是否命中真实实现。再把一条你希望保留的约束确认到 Timeline，开启新会话继续同一任务。你可以直接核对 AI 是否遵循了它。
+
+## 架构与证据
+
+API 模型运行在 Harness 的 Agent Loop 中。编程 CLI 保留原生循环，Counter 通过桥接层展示会话、工具活动与结果，并通过 MCP 暴露协作工具。不同 CLI 的图片、原生分支、压缩和额度支持取决于适配器。
+
+[Flow](packages/bundle/web-app/src/counter-flow-tools.ts) · [Switch](packages/bundle/web-app/src/counter-role-handoff.ts) · [Fork & Subagent](packages/bundle/web-app/src/counter-subagent-v3.ts) · [CLI bridge](packages/bundle/web-app/src/counter-cli-hub.ts) · [Timeline & Atlas](packages/counter/project/src/store.ts) · [Updater](apps/desktop/src/updater/service.ts) · [Release guide](docs/releasing.md)
+
 ## 从源码启动
 
 在仓库根目录使用 Node.js 24.22.3 或更新的 24.x，以及 pnpm 11.28.5。
@@ -110,7 +179,6 @@ pnpm install
 pnpm run dev:desktop
 ```
 
-打开 **设置 → 模型** 添加来源，创建工作区，再在 **Flow** 里选择主模型和 Atlas。第一次可以直接问「这个项目的登录入口在哪里？先定位，不改代码」。
 
 Beta 截图来自 Counter 桌面开发版。项目任务、决策和设计稿内的金额使用演示数据，额度弹窗来自实际 CLI 查询。不同接入的可用功能会有差异。
 
