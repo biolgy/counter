@@ -2,7 +2,7 @@ import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/typ
 /** Origin-scoped boot, native directory selection, and host paths of picked files. */
 
 import type { DesktopShortcutInput, ShortcutConfigSnapshot, ShortcutSaveResult } from '@deepseek-ai/dsh-client-shortcuts/protocol'
-import type { DesktopPowerSnapshot } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import type { DesktopPowerSnapshot, UpdateSnapshot, UpdateAction } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { DESKTOP_IPC, SCHEME, type DshDesktopProductApi } from './ipc.ts'
 import { markDocumentPlatform, syncWindowFullscreen } from './preload-platform.ts'
@@ -15,6 +15,9 @@ import { createSharedTextureClientExport } from './shared-texture/preload.ts'
 function createProductApi(): DshDesktopProductApi {
   return {
     protocolVersion: 1,
+    ...process.argv.includes('--counter-updater') ? {
+      updater: (action: UpdateAction) => ipcRenderer.invoke(DESKTOP_IPC.update, action) as Promise<UpdateSnapshot>,
+    } : {},
     fileActions: {
       save: request => ipcRenderer.invoke(DESKTOP_IPC.fileSave, request) as Promise<FileSaveResult>,
       readClipboardImage: url => ipcRenderer.invoke(DESKTOP_IPC.clipboardImageRead, url) as

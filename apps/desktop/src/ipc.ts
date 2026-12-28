@@ -4,7 +4,7 @@ import type { DesktopFileActions } from '@deepseek-ai/dsh-client-ui-file-actions
 import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { DesktopBrowserBridge } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
-import type { DesktopPowerApi } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import type { DesktopPowerApi, DesktopUpdater } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import type { DesktopFileDrag } from '@deepseek-ai/dsh-util-file-drag'
 import type { SharedTextureClientExport } from '@deepseek-ai/dsh-shared-texture/types'
 
@@ -31,6 +31,7 @@ export const DESKTOP_IPC = {
   localeBootstrap: 'dsh-desktop:locale-bootstrap',
   localeChanged: 'dsh-desktop:locale-changed',
   nativeThemeSet: 'dsh-desktop:native-theme-set',
+  update: 'counter:desktop-update',
   powerBusy: 'dsh-desktop:power-busy',
   powerGet: 'dsh-desktop:power-get',
   powerSet: 'dsh-desktop:power-set',
@@ -53,6 +54,7 @@ export interface DshDesktopProductApi {
    * Keep-awake preference and the window-owned system-sleep claim; see {@link DesktopPowerApi}. Device-local: it
    * belongs to this installation and is never forwarded to another Client of the same Host.
    */
+  readonly updater?: DesktopUpdater
   readonly power: DesktopPowerApi
   readonly shortcuts: DesktopShortcutsApi
   /**

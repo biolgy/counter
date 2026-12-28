@@ -1,3 +1,4 @@
+import { Updates } from './Updates.tsx'
 /** General Settings renders registered groups with shared headings and cards. */
 import { Card, Keyboard, MessageSquare, SlidersHorizontal } from '@counter/ui/client'
 import { useId } from 'react'
@@ -40,6 +41,7 @@ export function GeneralSection({ renderSlot, useGroups, t }: GeneralSectionCompo
           </section>
         )
       })}
+      <Updates />
     </div>
   )
 }

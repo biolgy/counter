@@ -35,3 +35,16 @@ export interface DesktopPowerApi {
    */
   setBusy(active: boolean): Promise<boolean>
 }
+
+export type UpdateAction = 'status' | 'check' | 'download' | 'install' | 'enable' | 'disable' | 'stable' | 'beta' | 'manual'
+export interface UpdateSnapshot {
+  current: string
+  channel: 'stable' | 'beta'
+  automatic: boolean
+  phase: 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'installing' | 'error'
+  checked: number
+  progress: number
+  next?: { version: string; size: number; notes: string } | undefined
+  message?: string | undefined
+}
+export type DesktopUpdater = (action: UpdateAction) => Promise<UpdateSnapshot>

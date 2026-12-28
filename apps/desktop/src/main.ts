@@ -1,6 +1,7 @@
 /** Electron shell: desktop project ownership, custom protocol, windows, and lifecycle. */
 
 import { COUNTER_APP_IDENTITY, prepareCounterHome } from './counter-paths.ts'
+import { installUpdates } from './updater/service.ts'
 import { installFileActions } from './file-actions.ts'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, writeFile } from 'node:fs/promises'
@@ -283,6 +284,7 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
     } : {}),
     webPreferences: {
       preload,
+      additionalArguments: primary && app.isPackaged && ['win32', 'darwin'].includes(process.platform) ? ['--counter-updater'] : [],
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -631,6 +633,10 @@ async function main(): Promise<void> {
       || !event.senderFrame.url.startsWith('dsh-app://app/')) throw new Error('Rejected desktop file command')
     return owner
   }
+  const confirmStartup = installUpdates(assertMainApplication, async () => {
+    const status = await backend.host?.inspectQuit()
+    return !quitting && !shuttingDown && status?.activeTasks === false
+  }, quitWithoutConfirmation)
   installFileActions(assertMainApplication, () => hostUrl)
   // The keep-awake blocker follows running work, not the Settings panel being open.
   const power = installDesktopPower(() => mainWindow, app.getPath('userData'))
@@ -901,6 +907,7 @@ async function main(): Promise<void> {
     if (isQuitting() || recovery.active || window.isDestroyed()) return
     if (process.platform === 'win32') window.setBackgroundColor(chromeFallbackFill())
     window.show()
+    if (!enteredWorkspace) confirmStartup()
     const wasInWorkspace = enteredWorkspace
     enteredWorkspace = true
     if (!wasInWorkspace) refreshApplicationMenu()

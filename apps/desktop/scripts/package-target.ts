@@ -282,7 +282,11 @@ async function resolveRequestedBuildVersion(
   environment: NodeJS.ProcessEnv,
 ): Promise<string> {
   const requested = invocation.requestedBuildVersion
-  if (requested === undefined) return productVersion
+  if (requested === undefined) {
+    const tag = environment['COUNTER_RELEASE_TAG']
+    if (tag === undefined) return productVersion
+    return resolveDesktopBuildVersion({ ...environment, [DESKTOP_BUILD_VERSION_ENV]: tag.slice(1) }, productVersion)
+  }
   if (requested !== AUTOMATIC_BUILD_VERSION) return validateDesktopBuildVersion(requested, productVersion)
   if (invocation.target.name === 'linux-x64') throw new Error('desktop package: Linux local builds require an explicit build version for version overrides')
   const paths = desktopTargetBuildPaths(invocation.target.name, environment)

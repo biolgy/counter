@@ -1,37 +1,29 @@
-name: Counter desktop beta
+name: Counter desktop release
 
 on:
   push:
-    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: counter-beta-${{ github.ref }}
+  group: counter-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   version:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
       - id: version
-        shell: bash
         run: |
           set -euo pipefail
-          version=$(node -p "require('./apps/desktop/package.json').version")
-          if [[ "$GITHUB_RUN_NUMBER" != 1 ]]; then
-            [[ "$version" == *-* ]] || version="$version-test"
-            version="$version.$(git show -s --format=%cs HEAD | tr -d -).$GITHUB_RUN_NUMBER"
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.[1-9][0-9]*)?$ ]]
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
   package:
     needs: version
@@ -64,13 +56,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build installer and smoke-test bundled runtime
         env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: pnpm --dir apps/desktop exec tsx scripts/package-target.ts ${{ matrix.target }} --unsigned --build-version "$VERSION"
-        shell: bash
+          COUNTER_RELEASE_TAG: ${{ github.ref_name }}
+        run: pnpm --dir apps/desktop exec tsx scripts/package-target.ts ${{ matrix.target }} --unsigned
+      - name: Archive the complete Mac app for in-app updates
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop/.desktop-build/targets/${{ matrix.target }}/counter-unsigned-artifacts
+        run: |
+          set -euo pipefail
+          app=$(find . -maxdepth 2 -name Counter.app -type d)
+          test -d "$app"
+          ditto -c -k --keepParent "$app" "counter-${{ needs.version.outputs.version }}-${{ matrix.target }}-unsigned.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.target }}
-          path: apps/desktop/.desktop-build/targets/${{ matrix.target }}/counter-unsigned-artifacts/counter-*-unsigned.${{ matrix.ext }}
+          path: |
+            apps/desktop/.desktop-build/targets/${{ matrix.target }}/counter-unsigned-artifacts/counter-*-unsigned.${{ matrix.ext }}
+            apps/desktop/.desktop-build/targets/${{ matrix.target }}/counter-unsigned-artifacts/counter-*-unsigned.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -86,7 +87,29 @@ jobs:
           pattern: installer-*
           merge-multiple: true
           path: installers
-      - name: Verify complete set and publish beta
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: source
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+      - name: Sign installer checksums
+        working-directory: installers
+        env:
+          KEY: ${{ secrets.COUNTER_RELEASE_KEY }}
+        run: |
+          sha256sum *.exe *.dmg *.zip > SHA256SUMS.txt
+          node --input-type=module <<'JS'
+          import { sign, verify } from 'node:crypto'
+          import { readFileSync, writeFileSync } from 'node:fs'
+          const manifest = readFileSync('SHA256SUMS.txt')
+          const signature = sign(null, manifest, process.env.KEY)
+          const { releaseKey: key } = await import('../source/apps/desktop/src/updater/key.ts')
+          if (!verify(null, manifest, key, signature)) throw Error('Wrong update signing key')
+          writeFileSync('SHA256SUMS.txt.sig', signature)
+          JS
+      - name: Verify complete set and publish
         working-directory: installers
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,10 +117,11 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          for target in win-x64-unsigned.exe mac-arm64-unsigned.dmg mac-x64-unsigned.dmg; do
+          for target in win-x64-unsigned.exe mac-arm64-unsigned.dmg mac-x64-unsigned.dmg mac-arm64-unsigned.zip mac-x64-unsigned.zip; do
             test -s "counter-$VERSION-$target"
           done
-          sha256sum *.exe *.dmg > SHA256SUMS.txt
+          flags=()
+          if [[ "$VERSION" == *-beta.* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
           | Platform | Installer |
           | --- | --- |
@@ -105,10 +129,10 @@ jobs:
           | macOS Apple Silicon | Open the mac-arm64 DMG and drag Counter into Applications |
           | macOS Intel | Open the mac-x64 DMG and drag Counter into Applications |
 
-          Beta builds have no publisher signature or Apple notarization. Check SHA256SUMS.txt before installation. Windows or macOS may show a security warning.
+          These builds have no publisher signature or Apple notarization. Check SHA256SUMS.txt before installation. Windows or macOS may show a security warning.
 
           Windows 请选择 x64 EXE。Mac 请按芯片选择 arm64 或 x64 DMG，将 Counter 拖入「应用程序」。本测试版未经发行商签名或 Apple 公证，安装前请核对 SHA256SUMS.txt。
           EOF
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --prerelease \
-            --title "Counter $VERSION · Beta" --notes-file "$RUNNER_TEMP/notes.md" \
-            *.exe *.dmg SHA256SUMS.txt
+          gh release create "v$VERSION" --verify-tag "${flags[@]}" --generate-notes \
+            --title "Counter $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            *.exe *.dmg *.zip SHA256SUMS.txt SHA256SUMS.txt.sig

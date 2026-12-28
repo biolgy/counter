@@ -89,6 +89,8 @@ export function validateDesktopBuildVersion(buildVersion, productVersion) {
 export function resolveDesktopBuildVersion(env, productVersion) {
   const buildVersion = env[DESKTOP_BUILD_VERSION_ENV]?.trim()
   if (buildVersion === undefined || buildVersion === '') return productVersion
+  // A Counter release identifies the shell independently of the bundled Harness runtime.
+  if (env.COUNTER_RELEASE_TAG === `v${buildVersion}`) return parseVersion(buildVersion, 'release tag').version
   return validateDesktopBuildVersion(buildVersion, productVersion)
 }
 

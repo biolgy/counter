@@ -1,3 +1,4 @@
+import { Updates } from './Updates.tsx'
 /** Settings and connection state share the sidebar launcher. Section owners provide their own content. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
@@ -202,6 +203,7 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
     connectionIndicator = 'recovered'
   }
 
+  const showUpdates = useCallback(() => actions.openSection('general'), [actions])
   const openSettings = (sectionId?: string): void => {
     if (sectionId === undefined) actions.open()
     else actions.openSection(sectionId)
@@ -209,6 +211,7 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
 
   return (
     <>
+      {wide && <Updates open={showUpdates} />}
       <div className={css.noticeRow} hidden={!wide}><div className={css.notice}>{renderSlot('settings.notice', { openSettings })}</div></div>
       <div className={cn(css.triggerRow, !wide && css.railRow)}>
         {renderSlot('settings.launcher', {

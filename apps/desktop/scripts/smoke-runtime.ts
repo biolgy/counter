@@ -209,9 +209,16 @@ export function apply(ctx) {
     assertOfficeSkillsLoadable(loadedSkills)
     console.log('desktop runtime: packaged Office skills listed and loaded')
     for (const { extension } of inputs) {
-      const converted = await fetch(new URL(`/desktop-smoke-office/${extension}`, ready.url), {
+      const convert = () => fetch(new URL(`/desktop-smoke-office/${extension}`, ready.url), {
         headers: { cookie }, signal: AbortSignal.timeout(120_000),
       })
+      let converted = await convert()
+      // A cold Office process on hosted Intel Macs can exhaust its first startup deadline.
+      if (process.platform === 'darwin' && process.arch === 'x64' && !converted.ok
+        && (await converted.clone().text()).includes('LibreOffice conversion timed out')) {
+        console.warn('Retrying a timed-out Intel Mac Office conversion once')
+        converted = await convert()
+      }
       if (!converted.ok) throw new Error(`desktop runtime: ${extension} conversion failed: ${await converted.text()}`)
       const pdf = Buffer.from(await converted.arrayBuffer())
       if (!/^%PDF-\d\.\d/u.test(pdf.subarray(0, 8).toString())
